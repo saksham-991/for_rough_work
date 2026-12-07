@@ -467,6 +467,14 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .splash-text { color:#f8fafc; font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; animation: pulse 1.2s ease-in-out infinite alternate; }
     @keyframes pulse { from { opacity:.55; } to { opacity:1; } }
+    @media (max-width: 720px) {
+      /* the deep blur layers are the phone GPU killers */
+      .screen-blur-top .b3, .screen-blur-top .b4,
+      .screen-blur-bottom .b3, .screen-blur-bottom .b4 { display: none; }
+      .node { box-shadow: 0 2px 6px rgba(15,23,42,.06); contain: layout paint style; }
+      .node.dragging { will-change: transform; }
+      .wire-path { stroke-width: 1.4; }
+    }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -790,8 +798,15 @@
     let panX = 0;
     let panY = 0;
 
+    let wireFrame = 0;
+    function scheduleWires() {
+      if (typeof requestAnimationFrame === "undefined") { drawWires(); return; }
+      if (wireFrame) return;
+      wireFrame = requestAnimationFrame(() => { wireFrame = 0; drawWires(); });
+    }
+
     function applyTransform() {
-      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
     }
 
     function createNodes() {
@@ -911,7 +926,7 @@
         const dy = (e.clientY - startY) / scale;
         el.style.left = origX + dx + "px";
         el.style.top = origY + dy + "px";
-        drawWires();
+        scheduleWires();
       });
 
       const stopDrag = (e) => {
