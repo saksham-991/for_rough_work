@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Class 12 CBSE Organic Functional Group Flowchart</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      touch-action: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    /* Fixed to the screen itself: progressive blur bands at top and bottom */
+    .screen-blur-top,
+    .screen-blur-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .screen-blur-top {
+      top: 0;
+      height: 104px;
+    }
+
+    .screen-blur-bottom {
+      bottom: 0;
+      height: 112px;
+    }
+
+    .screen-blur-top > div,
+    .screen-blur-bottom > div {
+      position: absolute;
+      inset: 0;
+    }
+
+    .screen-blur-top .b1 {
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
+    }
+    .screen-blur-top .b2 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 82%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 82%);
+    }
+    .screen-blur-top .b3 {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 62%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 62%);
+    }
+    .screen-blur-top .b4 {
+      backdrop-filter: blur(16px) brightness(0.88);
+      -webkit-backdrop-filter: blur(16px) brightness(0.88);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.24), rgba(15, 23, 42, 0));
+      mask-image: linear-gradient(to bottom, #000 0%, #000 14%, transparent 45%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 14%, transparent 45%);
+    }
+
+    .screen-blur-bottom .b1 {
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      mask-image: linear-gradient(to top, #000 0%, #000 75%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, #000 75%, transparent 100%);
+    }
+    .screen-blur-bottom .b2 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 82%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 82%);
+    }
+    .screen-blur-bottom .b3 {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 62%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 62%);
+    }
+    .screen-blur-bottom .b4 {
+      backdrop-filter: blur(16px) brightness(0.88);
+      -webkit-backdrop-filter: blur(16px) brightness(0.88);
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.26), rgba(15, 23, 42, 0));
+      mask-image: linear-gradient(to top, #000 0%, #000 14%, transparent 45%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, #000 14%, transparent 45%);
+    }
+
+    #canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6000px;
+      height: 8000px;
+      transform-origin: 0 0;
+      will-change: transform;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    svg#wires {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6000px;
+      height: 8000px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .node {
+      position: absolute;
+      width: 250px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+      z-index: 2;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .node.dragging {
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      z-index: 15;
+      border-color: #2563eb;
+    }
+
+    .node-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.42;
+    }
+
+    .node-desc b {
+      color: #0f172a;
+    }
+
+    .type-start {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .type-start .node-tag {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .type-test {
+      border-color: #0284c7;
+    }
+    .type-test .node-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .type-branch {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+    .type-branch .node-tag {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .type-result {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .type-result .node-tag {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .wire-path {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    .wire-yes {
+      stroke: #16a34a;
+    }
+
+    .wire-no {
+      stroke: #dc2626;
+      stroke-dasharray: 6, 4;
+    }
+
+    .wire-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: #334155;
+    }
+
+    .wire-label-bg {
+      fill: #ffffff;
+      stroke: #cbd5e1;
+      stroke-width: 1;
+      rx: 5;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="canvas">
+      <svg id="wires" viewBox="0 0 6000 8000"></svg>
+    </div>
+  </div>
+
+  <div class="screen-blur-top" aria-hidden="true">
+    <div class="b1"></div>
+    <div class="b2"></div>
+    <div class="b3"></div>
+    <div class="b4"></div>
+  </div>
+
+  <div class="screen-blur-bottom" aria-hidden="true">
+    <div class="b1"></div>
+    <div class="b2"></div>
+    <div class="b3"></div>
+    <div class="b4"></div>
+  </div>
+
+  <script>
+    // Organized Top-to-Bottom single spine:
+    // Center column (x: 1360) = Sample -> Unsaturation -> Step-by-step tests going straight down
+    // Right column (x: 1700) = Positive / Confirmed outcome beside each step (zero wire crossings!)
+    const nodesData = [
+      {
+        id: "start",
+        x: 1360,
+        y: 1020,
+        type: "start",
+        tag: "Step 0: Start",
+        title: "Given Organic Sample",
+        desc: "Note physical state (liquid or solid), color, and smell."
+      },
+      {
+        id: "unsat_test",
+        x: 1360,
+        y: 1210,
+        type: "test",
+        tag: "Step 1: Unsaturation",
+        title: "Baeyer's Test & Bromine Water Test",
+        desc: "Test with <b>Baeyer's test</b> (dilute potassium permanganate) or <b>bromine water test</b>."
+      },
+      {
+        id: "res_unsat",
+        x: 1700,
+        y: 1210,
+        type: "result",
+        tag: "Unsaturation (+)",
+        title: "Unsaturation Present",
+        desc: "<b>Observation:</b> Pink color of Baeyer's test or reddish-brown bromine water disappears.<br><b>Next:</b> Still continue down to functional group tests."
+      },
+
+      // 1. Carboxylic Acid
+      {
+        id: "cooh_test",
+        x: 1360,
+        y: 1450,
+        type: "test",
+        tag: "Step 2: Carboxylic Acid",
+        title: "Sodium Bicarbonate Test",
+        desc: "Add a pinch of sodium bicarbonate to the sample."
+      },
+      {
+        id: "res_cooh",
+        x: 1700,
+        y: 1450,
+        type: "result",
+        tag: "Confirmed",
+        title: "Carboxylic Acid Group",
+        desc: "<b>Observation:</b> Brisk effervescence of carbon dioxide gas."
+      },
+
+      // 2. Phenol
+      {
+        id: "phenol_test",
+        x: 1360,
+        y: 1650,
+        type: "test",
+        tag: "Step 3: Phenol",
+        title: "Neutral Ferric Chloride Test",
+        desc: "Add two to three drops of neutral ferric chloride solution."
+      },
+      {
+        id: "res_phenol",
+        x: 1700,
+        y: 1650,
+        type: "result",
+        tag: "Confirmed",
+        title: "Phenolic Group",
+        desc: "<b>Observation:</b> Violet, purple, or green color."
+      },
+
+      // 3. Alcohol
+      {
+        id: "alcohol_test",
+        x: 1360,
+        y: 1850,
+        type: "test",
+        tag: "Step 4: Alcohol",
+        title: "Sodium Metal Test",
+        desc: "Add a small dry piece of sodium metal to the sample."
+      },
+      {
+        id: "res_alcohol",
+        x: 1700,
+        y: 1850,
+        type: "result",
+        tag: "Confirmed",
+        title: "Alcoholic Group",
+        desc: "<b>Observation:</b> Bubbles of hydrogen gas."
+      },
+
+      // 4. Aldehyde
+      {
+        id: "aldehyde_test",
+        x: 1360,
+        y: 2050,
+        type: "test",
+        tag: "Step 5: Aldehyde",
+        title: "Tollens' Test & Fehling's Test",
+        desc: "Warm sample with <b>Tollens' test</b> reagent or <b>Fehling's test</b> solution."
+      },
+      {
+        id: "res_aldehyde",
+        x: 1700,
+        y: 2050,
+        type: "result",
+        tag: "Confirmed",
+        title: "Aldehyde Group",
+        desc: "<b>Observation:</b> Silver mirror on test tube wall or red precipitate."
+      },
+
+      // 5. Ketone
+      {
+        id: "ketone_test",
+        x: 1360,
+        y: 2260,
+        type: "test",
+        tag: "Step 6: Ketone",
+        title: "2,4-DNP Test",
+        desc: "Add 2,4-dinitrophenylhydrazine reagent and check Tollens' test."
+      },
+      {
+        id: "res_ketone",
+        x: 1700,
+        y: 2260,
+        type: "result",
+        tag: "Confirmed",
+        title: "Ketone Group",
+        desc: "<b>Observation:</b> Yellow or orange solid; Tollens' test is negative."
+      },
+
+      // 6. Primary Amine
+      {
+        id: "amine_test",
+        x: 1360,
+        y: 2470,
+        type: "test",
+        tag: "Step 7: Primary Amine",
+        title: "Carbylamine Test",
+        desc: "Heat sample with chloroform and alcoholic potassium hydroxide."
+      },
+      {
+        id: "res_amine",
+        x: 1700,
+        y: 2470,
+        type: "result",
+        tag: "Confirmed",
+        title: "Primary Amino Group",
+        desc: "<b>Observation:</b> Strong, unpleasant smell."
+      }
+    ];
+
+    const edgesData = [
+      { from: "start", to: "unsat_test", label: "Start", style: "default" },
+      { from: "unsat_test", to: "res_unsat", label: "Color fades", style: "yes" },
+      { from: "unsat_test", to: "cooh_test", label: "Next step", style: "no" },
+
+      { from: "cooh_test", to: "res_cooh", label: "Gas bubbles", style: "yes" },
+      { from: "cooh_test", to: "phenol_test", label: "Next step", style: "no" },
+
+      { from: "phenol_test", to: "res_phenol", label: "Color change", style: "yes" },
+      { from: "phenol_test", to: "alcohol_test", label: "Next step", style: "no" },
+
+      { from: "alcohol_test", to: "res_alcohol", label: "Gas bubbles", style: "yes" },
+      { from: "alcohol_test", to: "aldehyde_test", label: "Next step", style: "no" },
+
+      { from: "aldehyde_test", to: "res_aldehyde", label: "Silver or red", style: "yes" },
+      { from: "aldehyde_test", to: "ketone_test", label: "Next step", style: "no" },
+
+      { from: "ketone_test", to: "res_ketone", label: "Yellow/orange", style: "yes" },
+      { from: "ketone_test", to: "amine_test", label: "Next step", style: "no" },
+
+      { from: "amine_test", to: "res_amine", label: "Bad smell", style: "yes" }
+    ];
+
+    const viewport = document.getElementById("viewport");
+    const canvas = document.getElementById("canvas");
+    const svg = document.getElementById("wires");
+    const nodeElements = {};
+
+    let scale = 0.55;
+    let panX = 0;
+    let panY = 0;
+
+    function applyTransform() {
+      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function createNodes() {
+      nodesData.forEach((data) => {
+        const el = document.createElement("div");
+        el.className = `node type-${data.type}`;
+        el.id = data.id;
+        el.style.left = data.x + "px";
+        el.style.top = data.y + "px";
+        el.innerHTML = `
+          <div class="node-tag">${data.tag}</div>
+          <div class="node-title">${data.title}</div>
+          <div class="node-desc">${data.desc}</div>
+        `;
+        canvas.appendChild(el);
+        nodeElements[data.id] = el;
+        enableNodeDrag(el);
+      });
+    }
+
+    function drawWires() {
+      svg.innerHTML = "";
+      edgesData.forEach((edge) => {
+        const fromEl = nodeElements[edge.from];
+        const toEl = nodeElements[edge.to];
+        if (!fromEl || !toEl) return;
+
+        const fCenter = {
+          x: fromEl.offsetLeft + fromEl.offsetWidth / 2,
+          y: fromEl.offsetTop + fromEl.offsetHeight / 2
+        };
+        const tCenter = {
+          x: toEl.offsetLeft + toEl.offsetWidth / 2,
+          y: toEl.offsetTop + toEl.offsetHeight / 2
+        };
+
+        const dxTotal = tCenter.x - fCenter.x;
+        const dyTotal = tCenter.y - fCenter.y;
+
+        let x1, y1, x2, y2, pathData;
+
+        if (Math.abs(dyTotal) >= Math.abs(dxTotal) * 0.65) {
+          x1 = fCenter.x;
+          y1 = dyTotal >= 0 ? fromEl.offsetTop + fromEl.offsetHeight : fromEl.offsetTop;
+          x2 = tCenter.x;
+          y2 = dyTotal >= 0 ? toEl.offsetTop : toEl.offsetTop + toEl.offsetHeight;
+          const curve = Math.max(Math.abs(y2 - y1) * 0.45, 28) * (dyTotal >= 0 ? 1 : -1);
+          pathData = `M ${x1} ${y1} C ${x1} ${y1 + curve}, ${x2} ${y2 - curve}, ${x2} ${y2}`;
+        } else {
+          x1 = dxTotal >= 0 ? fromEl.offsetLeft + fromEl.offsetWidth : fromEl.offsetLeft;
+          y1 = fCenter.y;
+          x2 = dxTotal >= 0 ? toEl.offsetLeft : toEl.offsetLeft + toEl.offsetWidth;
+          y2 = tCenter.y;
+          const curve = Math.max(Math.abs(x2 - x1) * 0.45, 28) * (dxTotal >= 0 ? 1 : -1);
+          pathData = `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`;
+        }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", pathData);
+        path.setAttribute(
+          "class",
+          `wire-path ${edge.style === "yes" ? "wire-yes" : edge.style === "no" ? "wire-no" : ""}`
+        );
+        svg.appendChild(path);
+
+        if (edge.label) {
+          const midX = (x1 + x2) / 2;
+          const midY = (y1 + y2) / 2;
+          const textWidth = edge.label.length * 6.3 + 12;
+
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("x", midX - textWidth / 2);
+          rect.setAttribute("y", midY - 9);
+          rect.setAttribute("width", textWidth);
+          rect.setAttribute("height", 18);
+          rect.setAttribute("class", "wire-label-bg");
+          svg.appendChild(rect);
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", midX);
+          text.setAttribute("y", midY + 3.5);
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("class", "wire-label");
+          text.textContent = edge.label;
+          svg.appendChild(text);
+        }
+      });
+    }
+
+    function enableNodeDrag(el) {
+      let dragging = false;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (activePointers.size > 1) return;
+        e.stopPropagation();
+        el.setPointerCapture(e.pointerId);
+        dragging = true;
+        el.classList.add("dragging");
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = el.offsetLeft;
+        origY = el.offsetTop;
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = (e.clientX - startX) / scale;
+        const dy = (e.clientY - startY) / scale;
+        el.style.left = origX + dx + "px";
+        el.style.top = origY + dy + "px";
+        drawWires();
+      });
+
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove("dragging");
+        if (el.hasPointerCapture(e.pointerId)) {
+          el.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      el.addEventListener("pointerup", stopDrag);
+      el.addEventListener("pointercancel", stopDrag);
+    }
+
+    const activePointers = new Map();
+    let lastPinchDist = 0;
+    let lastPanCenter = { x: 0, y: 0 };
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".node")) return;
+      viewport.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        lastPanCenter = { x: e.clientX, y: e.clientY };
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPanCenter = {
+          x: (pts[0].x + pts[1].x) / 2,
+          y: (pts[0].y + pts[1].y) / 2
+        };
+      }
+    });
+
+    viewport.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        const dx = e.clientX - lastPanCenter.x;
+        const dy = e.clientY - lastPanCenter.y;
+        panX += dx;
+        panY += dy;
+        lastPanCenter = { x: e.clientX, y: e.clientY };
+        applyTransform();
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const center = {
+          x: (pts[0].x + pts[1].x) / 2,
+          y: (pts[0].y + pts[1].y) / 2
+        };
+
+        if (lastPinchDist > 0) {
+          const factor = dist / lastPinchDist;
+          const newScale = Math.min(Math.max(0.25, scale * factor), 1.8);
+          const rect = viewport.getBoundingClientRect();
+          const cx = center.x - rect.left;
+          const cy = center.y - rect.top;
+
+          panX = cx - ((cx - panX) / scale) * newScale + (center.x - lastPanCenter.x);
+          panY = cy - ((cy - panY) / scale) * newScale + (center.y - lastPanCenter.y);
+          scale = newScale;
+          applyTransform();
+        }
+
+        lastPinchDist = dist;
+        lastPanCenter = center;
+      }
+    });
+
+    const removePointer = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 1) {
+        const pt = Array.from(activePointers.values())[0];
+        lastPanCenter = { x: pt.x, y: pt.y };
+        lastPinchDist = 0;
+      } else if (activePointers.size === 0) {
+        lastPinchDist = 0;
+      }
+    };
+
+    viewport.addEventListener("pointerup", removePointer);
+    viewport.addEventListener("pointercancel", removePointer);
+
+    viewport.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoomAtPoint(delta, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    function zoomAtPoint(delta, clientX, clientY) {
+      const rect = viewport.getBoundingClientRect();
+      const cx = clientX - rect.left;
+      const cy = clientY - rect.top;
+      const newScale = Math.min(Math.max(0.25, scale + delta), 1.8);
+      panX = cx - ((cx - panX) / scale) * newScale;
+      panY = cy - ((cy - panY) / scale) * newScale;
+      scale = newScale;
+      applyTransform();
+    }
+
+    function fitToScreen() {
+      const vw = viewport.clientWidth;
+      // Spans x: 1360..1950 (width ~590px) and y: 1020..2600
+      const contentWidth = 610;
+      scale = Math.min(Math.max((vw - 20) / contentWidth, 0.42), 0.85);
+      panX = (vw - contentWidth * scale) / 2 - 1350 * scale;
+      panY = 72 - 1020 * scale;
+      applyTransform();
+    }
+
+    createNodes();
+    drawWires();
+    fitToScreen();
+    window.addEventListener("resize", fitToScreen);
+  </script>
+</body>
+</html>
