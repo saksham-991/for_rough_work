@@ -335,11 +335,15 @@
     .apparatus { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border-radius:12px; flex:0 0 auto; }
     .apparatus.drop-ok { outline: 2px dashed #0ea5e9; background:#f0f9ff; }
     .app-name { font-size:9.5px; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
+    .ignite { display:inline-flex; align-items:center; gap:4px; border:1px solid #cbd5e1; background:#f8fafc;
+              border-radius:999px; padding:3px 9px; font-size:10px; font-weight:700; color:#475569; cursor:pointer; }
+    .ignite svg { width:11px; height:11px; }
+    .ignite.on { background:#0f172a; color:#fff; border-color:#0f172a; }
 
     .burner { width:54px; display:flex; flex-direction:column; align-items:center; }
     .flame { width:20px; height:38px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
              background: radial-gradient(ellipse at 50% 80%, #fef08a 0%, #fb923c 45%, #f97316 70%, rgba(249,115,22,0) 100%);
-             opacity:0; transition: opacity .2s ease; }
+             opacity:.15; transition: opacity .2s ease; }
     .burner.on .flame { opacity:1; animation: flicker .22s infinite alternate; }
     @keyframes flicker { from { transform: scaleY(.92) scaleX(1); } to { transform: scaleY(1.08) scaleX(.94); } }
     .burner-base { width:44px; height:10px; border-radius:6px; background:#94a3b8; margin-top:2px; }
@@ -347,7 +351,7 @@
     .spirit-lamp { width:46px; display:flex; flex-direction:column; align-items:center; }
     .lamp-flame { width:14px; height:24px; border-radius:50% 50% 40% 40% / 60% 60% 40% 40%;
                   background: radial-gradient(ellipse at 50% 80%, #fef08a 0%, #fb923c 50%, rgba(249,115,22,0) 100%);
-                  opacity:0; transition: opacity .2s ease; }
+                  opacity:.15; transition: opacity .2s ease; }
     .spirit-lamp.on .lamp-flame { opacity:1; animation: flicker .25s infinite alternate; }
     .lamp-wick { width:4px; height:9px; background:#334155; }
     .lamp-body { width:40px; height:34px; border-radius: 6px 6px 14px 14px; border:2px solid #94a3b8;
@@ -382,6 +386,7 @@
     @keyframes rise { from { transform: translateY(0); opacity:.9; } to { transform: translateY(-140px); opacity:0; } }
     @keyframes fall { from { transform: translateY(-100px); opacity:1; } to { transform: translateY(0); opacity:0; } }
     .tube-caption { font-size:11px; color:#64748b; max-width:110px; text-align:center; min-height:14px; }
+    .tube-off { position:absolute; top:0; left:0; border:0; border-radius:6px; background:#0f172a; color:#fff; font-size:9px; font-weight:700; padding:2px 6px; cursor:pointer; }
     .tube-remove { position:absolute; top:0; right:0; width:20px; height:20px; border-radius:50%; border:0; background:#e2e8f0; color:#334155; font-size:11px; line-height:1; cursor:pointer; }
 
     .drag-ghost { position: fixed; z-index: 10005; pointer-events:none; transform: translate(-50%,-50%);
@@ -440,7 +445,8 @@
     #notes-text { flex:1; width:100%; border:0; outline:none; resize:none; background:transparent;
                   font-family: 'Inter', inherit; font-size:13.5px; line-height:27px; color:#422006; }
     .test-splash { position:absolute; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
-      background: #1f2937;
+      background: rgba(31,41,55,.92);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       opacity:0; pointer-events:none; transition: opacity .6s ease; }
     .test-splash.show { opacity:1; pointer-events:auto; }
     .splash-ring { width:64px; height:64px; border-radius:50%; border:3px solid rgba(255,255,255,.16); border-top-color:#ffffff; animation: spin .8s linear infinite; }
@@ -1221,6 +1227,7 @@
       const idx = Number(tgt.dataset.idx);
       if (src.kind === "sample" || src.kind === "reagent") pour(src.kind, src.chem, idx);
       else if (src.kind === "bottle") pour("reagent", src.chem, idx);
+      else if (src.kind === "tube" && Number(src.idx) !== idx) pourTube(Number(src.idx), idx);
       return;
     }
 
@@ -1271,7 +1278,15 @@
       `<div class="tube-particles" id="par-${t.id}"></div></div>` +
       `<div class="tube-caption">${caption(t)}</div>`;
     slot.addEventListener("pointerdown", () => { activeTube = i; });
+    slot.addEventListener("click", (ev) => { if (ev.stopPropagation) ev.stopPropagation(); });
     makeDraggable(slot, { from: "bench", kind: "tube", idx: i });
+    if (t.on) {
+      const off = document.createElement("button");
+      off.className = "tube-off";
+      off.textContent = "off";
+      off.addEventListener("click", () => { t.on = null; renderWorkspace(); });
+      slot.appendChild(off);
+    }
     if (!t.stock && tubes.length > 1) {
       const rm = document.createElement("button");
       rm.className = "tube-remove";
@@ -1294,7 +1309,7 @@
       el.id = "app-" + a.app;
 
       const sitting = tubes.findIndex(t => t.on === a.app);
-      if (sitting >= 0) el.classList.add("on");
+      if (sitting >= 0 || a.lit) el.classList.add("on");
       if (sitting >= 0) el.appendChild(makeTubeSlot(tubes[sitting], sitting));
 
       const graph = document.createElement("div");
@@ -1316,6 +1331,16 @@
       nm.className = "app-name";
       nm.textContent = APPARATUS[a.app].name;
       el.appendChild(nm);
+
+      if (a.app === "burner" || a.app === "lamp") {
+        const btn = document.createElement("button");
+        btn.className = "ignite" + (a.lit ? " on" : "");
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">` +
+          `<path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-5 2 1 4 3 4 6a6 6 0 0 1-12 0c0-6 5-7 6-10z"></path></svg>` +
+          `<span>${a.lit ? "On" : "Light"}</span>`;
+        btn.addEventListener("click", () => { a.lit = !a.lit; renderWorkspace(); });
+        el.appendChild(btn);
+      }
       w.appendChild(el);
     }
 
@@ -1399,12 +1424,42 @@
     evaluate(t);
   }
 
+  function pourTube(fromIdx, toIdx) {
+    const from = tubes[fromIdx], to = tubes[toIdx];
+    if (!from || !to) return;
+
+    if (from.stock) {
+      if (to.contents.size > 0) { log("That tube is not clean - use an empty one for the stock."); return; }
+      if (from.portions <= 0) { log("No unknown sample left - answer with what you have."); return; }
+      from.portions--;
+      to.contents.add(state.unknown);
+      to.sample = state.unknown; to.isSample = true;
+      to.level = 18; to.color = SAMPLES[state.unknown].color;
+      log(`Poured a portion from the stock into tube ${toIdx + 1} (${from.portions} left).`);
+    } else if (from.contents.size > 0) {
+      for (const s2 of from.contents) to.contents.add(s2);
+      to.sample = from.sample; to.isSample = from.isSample;
+      to.level = Math.min(to.level + from.level, 74);
+      log(`Poured tube ${fromIdx + 1} into tube ${toIdx + 1}.`);
+      from.contents.clear(); from.sample = null; from.isSample = false;
+      from.level = 0; from.color = "#e2e8f0"; from.mirror = false;
+      from.heated = false; from.heatType = null;
+    } else {
+      log(`Tube ${fromIdx + 1} is empty - nothing to pour.`);
+      return;
+    }
+    renderWorkspace();
+    evaluate(to);
+  }
+
   // ------------------------------- heating ------------------------------
   function useApparatus(app, idx) {
     const t = tubes[idx];
     if (!t) return;
     const a = APPARATUS[app];
     t.on = app;
+    const item = apparatus.find(x => x.app === app);
+    if (item) item.lit = true;
 
     if (a.heat === "cool") {
       t.heated = false; t.heatType = null;
