@@ -364,7 +364,8 @@
     .ice-cube { position:absolute; width:12px; height:10px; background: rgba(255,255,255,.95); border-radius:2px; border:1px solid rgba(148,163,184,.6); }
     .bath.on { box-shadow: 0 0 16px rgba(56,189,248,.6); }
 
-    .bottle { width: 66px; display:flex; flex-direction:column; align-items:center; cursor:grab; touch-action:pan-x; }
+    .bottle-remove { position:absolute; top:0; right:2px; width:18px; height:18px; border-radius:50%; border:0; background:#e2e8f0; color:#334155; font-size:10px; line-height:1; cursor:pointer; }
+    .bottle { position:relative; width: 66px; display:flex; flex-direction:column; align-items:center; cursor:grab; touch-action:pan-x; }
     .bottle-cap { width:18px; height:8px; background:#334155; border-radius: 3px 3px 0 0; }
     .bottle-body { width:40px; height:52px; border-radius: 5px 5px 10px 10px; border:2px solid #475569; position:relative;
                    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,232,240,.9)); }
@@ -1398,6 +1399,16 @@
         `<div class="bottle-body"><div class="bottle-liquid" style="background:${REAGENTS[bo.chem].color}"></div></div>` +
         `<div class="bottle-label">${REAGENTS[bo.chem].name}</div>`;
       makeDraggable(el, { from: "bench", kind: "bottle", chem: bo.chem });
+      const rm = document.createElement("button");
+      rm.className = "bottle-remove";
+      rm.textContent = "x";
+      rm.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      rm.addEventListener("click", () => {
+        bottles = bottles.filter(x => x.uid !== bo.uid);
+        renderWorkspace();
+        log(`Put away the bottle of <b>${REAGENTS[bo.chem].name}</b>.`);
+      });
+      el.appendChild(rm);
       w.appendChild(el);
     }
 
