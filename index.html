@@ -430,6 +430,13 @@
     #submit-answer { background:#0f172a; color:#fff; }
     #new-sample { background:#e2e8f0; color:#0f172a; }
 
+    @media (max-width: 720px) {
+      .lab-main { flex-direction: column; }
+      .lab-shelf { width: 100%; max-height: 34vh; border-right: 0; border-bottom: 1px solid #e2e8f0; }
+      .bench-row { min-height: 190px; }
+      .heat-sources { padding-bottom: 10px; }
+    }
+
     /* cardboard notes pad */
     .notes-tab { position:absolute; right:0; top:32%; z-index:7; writing-mode: vertical-rl; transform: rotate(180deg);
                  background:#fef3c7; border:1px solid #f59e0b; border-right:0; border-radius: 10px 0 0 10px;
