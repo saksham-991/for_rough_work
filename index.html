@@ -1451,7 +1451,8 @@
       el.dataset.kind = "bottle";
       el.dataset.chem = bo.chem;
       if (REAGENTS[bo.chem].paper) {
-        el.innerHTML = `<div class="litmus-paper"></div>` +
+        const tint = bo.tint || "#ef4444";
+        el.innerHTML = `<div class="litmus-paper" style="background: linear-gradient(to bottom, #ef4444 50%, ${tint} 50%)"></div>` +
           `<div class="bottle-label">${REAGENTS[bo.chem].name}</div>`;
       } else {
         el.innerHTML = `<div class="bottle-cap"></div>` +
@@ -1530,6 +1531,10 @@
 
     r.qty--; renderShelf();
     t.contents.add(chem);
+    if (chem === "litmus") {
+      const bo = bottles.find(x => x.chem === "litmus");
+      if (bo) bo.tint = (t.sample === "amine") ? "#3b82f6" : "#ef4444";
+    }
     t.level = Math.min(t.level + 12, 74);
     renderWorkspace();
     evaluate(t);
