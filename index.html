@@ -381,7 +381,7 @@
     .tube-slot { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; padding: 4px; border-radius: 14px; touch-action:pan-x; cursor:grab; }
     .tube-slot.active { background: #f1f5f9; }
     .tube { width:78px; height:190px; border:3px solid #cbd5e1; border-top:none; border-radius: 0 0 40px 40px; position:relative; overflow:hidden; background: rgba(255,255,255,.55); transition: box-shadow .3s ease; }
-    .tube-slot.active .tube { border-color:#334155; }
+    .tube-slot.active .tube { border-color:#0f172a; border-width:5px; }
     .tube.mirror { box-shadow: inset 0 0 24px rgba(203,213,225,.9); border-color:#94a3b8; }
     .tube.heating { box-shadow: 0 0 18px rgba(249,115,22,.5); }
     .tube.chilled { box-shadow: 0 0 18px rgba(56,189,248,.5); }
@@ -389,6 +389,8 @@
     .tube-particles { position:absolute; inset:0; pointer-events:none; }
     .pt { position:absolute; bottom:12%; width:5px; height:5px; border-radius:50%; background:#fff; opacity:.9; }
     .pt.rise { animation: rise 2.6s linear forwards; }
+    .pt.wisp { width:9px; height:9px; background: radial-gradient(circle, rgba(148,163,184,.75), rgba(148,163,184,0)); animation: wisp 2.4s ease-out forwards; }
+    @keyframes wisp { from { transform: translateY(0) scale(.6); opacity:.85; } to { transform: translateY(-95px) scale(1.7); opacity:0; } }
     .pt.fall { animation: fall 2s ease-in forwards; }
     @keyframes rise { from { transform: translateY(0); opacity:.9; } to { transform: translateY(-140px); opacity:0; } }
     @keyframes fall { from { transform: translateY(-100px); opacity:1; } to { transform: translateY(0); opacity:0; } }
@@ -438,9 +440,24 @@
 
     @media (max-width: 720px) {
       .lab-main { flex-direction: column; }
-      .lab-shelf { width: 100%; max-height: 34vh; border-right: 0; border-bottom: 1px solid #e2e8f0; }
-      .bench-row { min-height: 190px; }
-      .heat-sources { padding-bottom: 10px; }
+      .lab-shelf { width: 100%; max-height: 30vh; border-right: 0; border-bottom: 1px solid #e2e8f0; padding: 8px 10px; }
+      .bench-row { min-height: 170px; gap: 8px; }
+      .heat-sources { gap: 6px; padding-bottom: 6px; }
+      .lab-head { padding: 9px 12px; }
+      .lab-title { font-size: 14px; }
+      .tube { width: 62px; height: 140px; }
+      .tube-caption { font-size: 10px; max-width: 90px; }
+      .bottle { width: 56px; }
+      .bottle-body { width: 34px; height: 44px; }
+      .bottle-label { font-size: 8.5px; max-width: 56px; }
+      .burner { width: 44px; }
+      .flame { width: 16px; height: 30px; }
+      .spirit-lamp { width: 40px; }
+      .lamp-body { width: 34px; height: 28px; }
+      .bench-actions button { padding: 9px 12px; font-size: 12.5px; }
+      .bench-log { max-height: 84px; }
+      .apparatus { padding: 4px; }
+      .ignite { padding: 4px 9px; }
     }
 
     /* cardboard notes pad */
@@ -1538,6 +1555,7 @@
     const t = tubes[idx];
     if (!t) return;
     const a = APPARATUS[app];
+    for (const other of tubes) if (other !== t && other.on === app) other.on = null;
     t.on = app;
     const item = apparatus.find(x => x.app === app);
     if (app !== "bath" && app !== "ice" && (!item || !item.lit)) {
@@ -1607,9 +1625,20 @@
   }
 
   function spawn(tid, kind) {
-    if (kind === "none" || kind === "smell" || kind === "redlitmus" || kind === "bluelitmus") return;
     const box = $("par-" + tid);
     if (!box) return;
+    if (kind === "smell") {
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement("span");
+        p.className = "pt wisp";
+        p.style.left = (22 + Math.random() * 34) + "px";
+        p.style.animationDelay = (Math.random() * 0.8) + "s";
+        box.appendChild(p);
+        setTimeout(() => p.remove(), 3400);
+      }
+      return;
+    }
+    if (kind === "none" || kind === "redlitmus" || kind === "bluelitmus") return;
     const colors = { gas: "#e2e8f0", whiteprecip: "#ffffff", orangeprecip: "#fb923c",
                      redprecip: "#dc2626", yellowprecip: "#fde047", mirror: "#94a3b8",
                      cloudy: "#e2e8f0", violet: "#a78bfa", red: "#fca5a5" };
@@ -1637,18 +1666,23 @@
   }
 
   // ------------------------------- tests -------------------------------
+  function stopTest() {
+    state.mode = "free"; state.unknown = null; state.tested = new Set();
+    $("lab-mode").textContent = "Free play";
+    $("test-btn").textContent = "Test me";
+    $("answer-btn").disabled = true;
+    tubes = [newTube(false), newTube(false)];
+    activeTube = 0;
+    renderShelf(); renderWorkspace();
+    log("Back to free play.");
+  }
+
   function startTest() {
-    if (state.mode === "test") {
-      state.mode = "free"; state.unknown = null; state.tested = new Set();
-      $("lab-mode").textContent = "Free play";
-      $("test-btn").textContent = "Test me";
-      $("answer-btn").disabled = true;
-      tubes = [newTube(false), newTube(false)];
-      activeTube = 0;
-      renderShelf(); renderWorkspace();
-      log("Back to free play.");
-      return;
-    }
+    if (state.mode === "test") { stopTest(); return; }
+    beginTest();
+  }
+
+  function beginTest() {
     const splash = $("test-splash");
     splash.classList.add("show");
     setTimeout(() => {
@@ -1734,7 +1768,7 @@
   $("answer-btn").addEventListener("click", openAnswer);
   $("drawer-close").addEventListener("click", () => $("answer-drawer").classList.remove("open"));
   $("submit-answer").addEventListener("click", submitAnswer);
-  $("new-sample").addEventListener("click", () => { $("answer-drawer").classList.remove("open"); startTest(); startTest(); });
+  $("new-sample").addEventListener("click", () => { $("answer-drawer").classList.remove("open"); beginTest(); });
   $("reset-btn").addEventListener("click", resetLab);
   $("workspace").addEventListener("touchmove", (e) => {
     if (activeDrag && e.cancelable) e.preventDefault();
