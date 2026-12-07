@@ -315,6 +315,12 @@
     .lab-head button, .drawer-head button, .notes-head button { border:0; background:#f1f5f9; border-radius:8px; width:28px; height:28px; font-size:16px; line-height:1; cursor:pointer; color:#334155; }
 
     .lab-main { flex:1; display:flex; min-height:0; }
+    .lab-split { flex: 0 0 7px; position: relative; background: #f1f5f9; cursor: col-resize; touch-action: none; }
+    .lab-split::after { content:""; position:absolute; top:0; bottom:0; left:3px; width:1px; background:#cbd5e1; }
+    @media (max-width: 720px) {
+      .lab-split { cursor: row-resize; }
+      .lab-split::after { top:3px; bottom:auto; left:0; right:0; width:auto; height:1px; }
+    }
     .lab-shelf { width: 230px; border-right:1px solid #e2e8f0; padding: 10px 12px; overflow-y:auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
     .shelf-label { font-size: 10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin: 10px 0 6px; }
     .jar-grid { display:flex; flex-direction:column; gap:6px; }
@@ -517,8 +523,8 @@
         <button id="lab-close" aria-label="Close lab">&times;</button>
       </div>
 
-      <div class="lab-main">
-        <aside class="lab-shelf">
+      <div class="lab-main" id="lab-main">
+        <aside class="lab-shelf" id="lab-shelf">
           <div class="shelf-label">Samples</div>
           <div id="shelf-samples" class="jar-grid"></div>
           <div class="shelf-label">Reagents</div>
@@ -526,6 +532,8 @@
           <div class="shelf-label">Apparatus</div>
           <div id="shelf-apparatus" class="jar-grid"></div>
         </aside>
+
+        <div id="lab-split" class="lab-split" role="separator" aria-label="Resize shelf"></div>
 
         <section class="lab-bench">
           <div class="bench-row">
@@ -1716,6 +1724,27 @@
   $("workspace").addEventListener("touchmove", (e) => {
     if (activeDrag && e.cancelable) e.preventDefault();
   }, { passive: false });
+
+  let resizing = false;
+  $("lab-split").addEventListener("pointerdown", (e) => {
+    resizing = true;
+    if (e.preventDefault) e.preventDefault();
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!resizing) return;
+    const main = $("lab-main"), shelf = $("lab-shelf");
+    const rect = main.getBoundingClientRect ? main.getBoundingClientRect() : null;
+    const column = window.matchMedia ? window.matchMedia("(max-width: 720px)").matches : false;
+    if (column) {
+      const h = Math.min(Math.max(e.clientY - (rect ? rect.top : 0), 120), (rect ? rect.height : 800) - 170);
+      shelf.style.height = h + "px";
+      shelf.style.maxHeight = "none";
+    } else {
+      const wv = Math.min(Math.max(e.clientX - (rect ? rect.left : 0), 160), (rect ? rect.width : 1000) - 320);
+      shelf.style.width = wv + "px";
+    }
+  });
+  window.addEventListener("pointerup", () => { resizing = false; });
 
   const notesPad = $("notes-pad"), notesText = $("notes-text");
   $("notes-tab").addEventListener("click", () => notesPad.classList.add("open"));
