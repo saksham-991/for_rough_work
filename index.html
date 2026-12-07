@@ -321,180 +321,210 @@
   </a>
 
   <script>
-    // Organized Top-to-Bottom single spine:
-    // Center column (x: 1360) = Sample -> Unsaturation -> Step-by-step tests going straight down
-    // Right column (x: 1700) = Positive / Confirmed outcome beside each step (zero wire crossings!)
+    // Top-to-bottom spine, three ranked CBSE tests per group:
+    // Center (x: 1360) = screening -> supporting -> confirmatory
+    // Right (x: 1700) = confirmed outcome beside the final test
     const nodesData = [
       {
         id: "start",
-        x: 1360,
-        y: 1020,
+        x: 1360, y: 1020,
         type: "start",
         tag: "Step 0: Start",
         title: "Given Organic Sample",
-        desc: "Note physical state (liquid or solid), color, and smell."
+        desc: "Note state, color and smell."
       },
       {
-        id: "unsat_test",
-        x: 1360,
-        y: 1210,
+        id: "cooh1",
+        x: 1360, y: 1180,
         type: "test",
-        tag: "Step 1: Unsaturation",
-        title: "Baeyer's Test & Bromine Water Test",
-        desc: "Test with <b>Baeyer's test</b> (dilute potassium permanganate) or <b>bromine water test</b>."
+        tag: "Carboxylic Acid: Rank 1 - Screening",
+        title: "Litmus Test",
+        desc: "Blue litmus - red. Shows <b>acidic only</b>, NOT proof of -COOH."
       },
       {
-        id: "res_unsat",
-        x: 1700,
-        y: 1210,
-        type: "result",
-        tag: "Unsaturation (+)",
-        title: "Unsaturation Present",
-        desc: "<b>Observation:</b> Pink color of Baeyer's test or reddish-brown bromine water disappears.<br><b>Next:</b> Still continue down to functional group tests."
-      },
-
-      // 1. Carboxylic Acid
-      {
-        id: "cooh_test",
-        x: 1360,
-        y: 1450,
+        id: "cooh2",
+        x: 1360, y: 1330,
         type: "test",
-        tag: "Step 2: Carboxylic Acid",
-        title: "Sodium Bicarbonate Test",
-        desc: "Add a pinch of sodium bicarbonate to the sample."
+        tag: "Carboxylic Acid: Rank 2 - Supporting",
+        title: "Sodium Bicarbonate",
+        desc: "Pinch of <b>NaHCO3</b> - CO2 bubbles. Among common groups <b>only -COOH</b> does this (phenols do not)."
+      },
+      {
+        id: "cooh3",
+        x: 1360, y: 1480,
+        type: "branch",
+        tag: "Carboxylic Acid: Rank 3 - Confirmatory",
+        title: "Ester Test",
+        desc: "Warm with <b>ethanol + conc. H2SO4</b> - fruity smell. <b>Confirms -COOH</b>."
       },
       {
         id: "res_cooh",
-        x: 1700,
-        y: 1450,
+        x: 1700, y: 1480,
         type: "result",
         tag: "Confirmed",
         title: "Carboxylic Acid Group",
-        desc: "<b>Observation:</b> Brisk effervescence of carbon dioxide gas."
+        desc: "CO2 with NaHCO3 plus fruity ester smell."
       },
-
-      // 2. Phenol
       {
-        id: "phenol_test",
-        x: 1360,
-        y: 1650,
+        id: "phenol1",
+        x: 1360, y: 1680,
         type: "test",
-        tag: "Step 3: Phenol",
-        title: "Neutral Ferric Chloride Test",
-        desc: "Add two to three drops of neutral ferric chloride solution."
+        tag: "Phenol: Rank 1 - Screening",
+        title: "Neutral Ferric Chloride",
+        desc: "2-3 drops <b>FeCl3</b> - violet/purple. Strong phenol sign, but <b>enols can fake it</b>."
+      },
+      {
+        id: "phenol2",
+        x: 1360, y: 1830,
+        type: "test",
+        tag: "Phenol: Rank 2 - Supporting",
+        title: "Bromine Water",
+        desc: "Bromine water dropwise - <b>white ppt</b> (2,4,6-tribromophenol). Supports phenol."
+      },
+      {
+        id: "phenol3",
+        x: 1360, y: 1980,
+        type: "branch",
+        tag: "Phenol: Rank 3 - Confirmatory",
+        title: "Libermann's Nitroso",
+        desc: "Warm with <b>NaNO2 + conc. H2SO4</b> - blue/green/red. <b>Confirms phenol</b>."
       },
       {
         id: "res_phenol",
-        x: 1700,
-        y: 1650,
+        x: 1700, y: 1980,
         type: "result",
         tag: "Confirmed",
         title: "Phenolic Group",
-        desc: "<b>Observation:</b> Violet, purple, or green color."
+        desc: "FeCl3 color plus white bromine precipitate."
       },
-
-      // 3. Alcohol
       {
-        id: "alcohol_test",
-        x: 1360,
-        y: 1850,
+        id: "alcohol1",
+        x: 1360, y: 2180,
         type: "test",
-        tag: "Step 4: Alcohol",
-        title: "Sodium Metal Test",
-        desc: "Add a small dry piece of sodium metal to the sample."
+        tag: "Alcohol: Rank 1 - Screening",
+        title: "Sodium Metal",
+        desc: "Dry <b>Na</b> - H2 bubbles. Any acidic H does this (water, phenol, acid). <b>Indicative only</b>."
+      },
+      {
+        id: "alcohol2",
+        x: 1360, y: 2330,
+        type: "test",
+        tag: "Alcohol: Rank 2 - Supporting",
+        title: "Ceric Ammonium Nitrate",
+        desc: "Few drops <b>CAN</b> - deep red. Alcohol-specific color."
+      },
+      {
+        id: "alcohol3",
+        x: 1360, y: 2480,
+        type: "branch",
+        tag: "Alcohol: Rank 3 - Confirmatory",
+        title: "Lucas Test",
+        desc: "<b>ZnCl2 + conc. HCl</b> - cloudy: 3&deg; fast, 2&deg; ~5 min, 1&deg; on heat. <b>Confirms alcohol + class</b>."
       },
       {
         id: "res_alcohol",
-        x: 1700,
-        y: 1850,
+        x: 1700, y: 2480,
         type: "result",
         tag: "Confirmed",
         title: "Alcoholic Group",
-        desc: "<b>Observation:</b> Bubbles of hydrogen gas."
+        desc: "CAN red plus Lucas turbidity and class."
       },
-
-      // 4. Aldehyde
       {
-        id: "aldehyde_test",
-        x: 1360,
-        y: 2050,
+        id: "carbonyl1",
+        x: 1360, y: 2680,
         type: "test",
-        tag: "Step 5: Aldehyde",
-        title: "Tollens' Test & Fehling's Test",
-        desc: "Warm sample with <b>Tollens' test</b> reagent or <b>Fehling's test</b> solution."
+        tag: "Carbonyl: Rank 1 - Screening",
+        title: "2,4-DNP Test",
+        desc: "Add <b>2,4-DNP</b> - yellow/orange ppt = carbonyl. <b>Aldehyde OR ketone</b> - not decisive alone."
       },
       {
-        id: "res_aldehyde",
-        x: 1700,
-        y: 2050,
+        id: "carbonyl2",
+        x: 1360, y: 2830,
+        type: "test",
+        tag: "Carbonyl: Rank 2 - Supporting",
+        title: "Fehling's Test",
+        desc: "Warm with <b>Fehling's</b> - red Cu2O = aldehyde. Aromatic aldehydes stay negative."
+      },
+      {
+        id: "carbonyl3",
+        x: 1360, y: 2980,
+        type: "branch",
+        tag: "Carbonyl: Rank 3 - Confirmatory",
+        title: "Tollens' Test",
+        desc: "Warm with fresh <b>ammoniacal AgNO3</b> - mirror = aldehyde; none = ketone, then <b>iodoform</b> for CH3CO-."
+      },
+      {
+        id: "res_carbonyl",
+        x: 1700, y: 2980,
         type: "result",
         tag: "Confirmed",
         title: "Aldehyde Group",
-        desc: "<b>Observation:</b> Silver mirror on test tube wall or red precipitate."
-      },
-
-      // 5. Ketone
-      {
-        id: "ketone_test",
-        x: 1360,
-        y: 2260,
-        type: "test",
-        tag: "Step 6: Ketone",
-        title: "2,4-DNP Test",
-        desc: "Add 2,4-dinitrophenylhydrazine reagent and check Tollens' test."
+        desc: "Silver mirror or red Cu2O precipitate."
       },
       {
-        id: "res_ketone",
-        x: 1700,
-        y: 2260,
+        id: "res_carbonyl_1",
+        x: 1700, y: 3110,
         type: "result",
         tag: "Confirmed",
         title: "Ketone Group",
-        desc: "<b>Observation:</b> Yellow or orange solid; Tollens' test is negative."
+        desc: "Tollens' negative, 2,4-DNP positive; iodoform positive for CH3CO-."
       },
-
-      // 6. Primary Amine
       {
-        id: "amine_test",
-        x: 1360,
-        y: 2470,
+        id: "amine1",
+        x: 1360, y: 3180,
         type: "test",
-        tag: "Step 7: Primary Amine",
+        tag: "Amine: Rank 1 - Screening",
+        title: "Litmus Test",
+        desc: "Moist <b>red litmus</b> - blue. Basic only - amines AND other bases."
+      },
+      {
+        id: "amine2",
+        x: 1360, y: 3330,
+        type: "test",
+        tag: "Amine: Rank 2 - Supporting",
         title: "Carbylamine Test",
-        desc: "Heat sample with chloroform and alcoholic potassium hydroxide."
+        desc: "Heat with <b>CHCl3 + alc. KOH</b> - foul smell. <b>Primary amines only</b>."
+      },
+      {
+        id: "amine3",
+        x: 1360, y: 3480,
+        type: "branch",
+        tag: "Amine: Rank 3 - Confirmatory",
+        title: "Hinsberg Test",
+        desc: "<b>Benzene sulphonyl chloride + KOH</b> - 1&deg; soluble, 2&deg; insoluble, 3&deg; none. <b>Confirms amine + class</b>."
       },
       {
         id: "res_amine",
-        x: 1700,
-        y: 2470,
+        x: 1700, y: 3480,
         type: "result",
         tag: "Confirmed",
-        title: "Primary Amino Group",
-        desc: "<b>Observation:</b> Strong, unpleasant smell."
+        title: "Amine Group",
+        desc: "Blue litmus, Hinsberg tells 1/2/3 degree."
       }
     ];
 
     const edgesData = [
-      { from: "start", to: "unsat_test", label: "Start", style: "default" },
-      { from: "unsat_test", to: "res_unsat", label: "Color fades", style: "yes" },
-      { from: "unsat_test", to: "cooh_test", label: "Next step", style: "no" },
-
-      { from: "cooh_test", to: "res_cooh", label: "Gas bubbles", style: "yes" },
-      { from: "cooh_test", to: "phenol_test", label: "Next step", style: "no" },
-
-      { from: "phenol_test", to: "res_phenol", label: "Color change", style: "yes" },
-      { from: "phenol_test", to: "alcohol_test", label: "Next step", style: "no" },
-
-      { from: "alcohol_test", to: "res_alcohol", label: "Gas bubbles", style: "yes" },
-      { from: "alcohol_test", to: "aldehyde_test", label: "Next step", style: "no" },
-
-      { from: "aldehyde_test", to: "res_aldehyde", label: "Silver or red", style: "yes" },
-      { from: "aldehyde_test", to: "ketone_test", label: "Next step", style: "no" },
-
-      { from: "ketone_test", to: "res_ketone", label: "Yellow/orange", style: "yes" },
-      { from: "ketone_test", to: "amine_test", label: "Next step", style: "no" },
-
-      { from: "amine_test", to: "res_amine", label: "Bad smell", style: "yes" }
+      { from: "start", to: "cooh1", label: "Start", style: "default" },
+      { from: "cooh1", to: "cooh2", label: "Positive", style: "yes" },
+      { from: "cooh2", to: "cooh3", label: "Positive", style: "yes" },
+      { from: "cooh3", to: "res_cooh", label: "Confirmed", style: "yes" },
+      { from: "cooh3", to: "phenol1", label: "Next step", style: "no" },
+      { from: "phenol1", to: "phenol2", label: "Positive", style: "yes" },
+      { from: "phenol2", to: "phenol3", label: "Positive", style: "yes" },
+      { from: "phenol3", to: "res_phenol", label: "Confirmed", style: "yes" },
+      { from: "phenol3", to: "alcohol1", label: "Next step", style: "no" },
+      { from: "alcohol1", to: "alcohol2", label: "Positive", style: "yes" },
+      { from: "alcohol2", to: "alcohol3", label: "Positive", style: "yes" },
+      { from: "alcohol3", to: "res_alcohol", label: "Confirmed", style: "yes" },
+      { from: "alcohol3", to: "carbonyl1", label: "Next step", style: "no" },
+      { from: "carbonyl1", to: "carbonyl2", label: "Positive", style: "yes" },
+      { from: "carbonyl2", to: "carbonyl3", label: "Positive", style: "yes" },
+      { from: "carbonyl3", to: "res_carbonyl", label: "Silver mirror", style: "yes" },
+      { from: "carbonyl3", to: "res_carbonyl_1", label: "No mirror", style: "no" },
+      { from: "carbonyl3", to: "amine1", label: "Next step", style: "no" },
+      { from: "amine1", to: "amine2", label: "Positive", style: "yes" },
+      { from: "amine2", to: "amine3", label: "Positive", style: "yes" },
+      { from: "amine3", to: "res_amine", label: "Confirmed", style: "yes" }
     ];
 
     const viewport = document.getElementById("viewport");
