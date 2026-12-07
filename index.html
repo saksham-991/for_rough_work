@@ -364,14 +364,14 @@
     .ice-cube { position:absolute; width:12px; height:10px; background: rgba(255,255,255,.95); border-radius:2px; border:1px solid rgba(148,163,184,.6); }
     .bath.on { box-shadow: 0 0 16px rgba(56,189,248,.6); }
 
-    .bottle { width: 66px; display:flex; flex-direction:column; align-items:center; cursor:grab; touch-action:none; }
+    .bottle { width: 66px; display:flex; flex-direction:column; align-items:center; cursor:grab; touch-action:pan-x; }
     .bottle-cap { width:18px; height:8px; background:#334155; border-radius: 3px 3px 0 0; }
     .bottle-body { width:40px; height:52px; border-radius: 5px 5px 10px 10px; border:2px solid #475569; position:relative;
                    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,232,240,.9)); }
     .bottle-liquid { position:absolute; left:2px; right:2px; bottom:2px; height:45%; border-radius: 2px 2px 7px 7px; }
     .bottle-label { font-size:9px; text-align:center; color:#334155; max-width:66px; line-height:1.2; margin-top:3px; }
 
-    .tube-slot { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; padding: 4px; border-radius: 14px; touch-action:none; cursor:grab; }
+    .tube-slot { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; padding: 4px; border-radius: 14px; touch-action:pan-x; cursor:grab; }
     .tube-slot.active { background: #f1f5f9; }
     .tube { width:78px; height:190px; border:3px solid #cbd5e1; border-top:none; border-radius: 0 0 40px 40px; position:relative; overflow:hidden; background: rgba(255,255,255,.55); transition: box-shadow .3s ease; }
     .tube-slot.active .tube { border-color:#334155; }
@@ -1168,36 +1168,66 @@
   }
 
   // ---------------------------- drag and drop ----------------------------
+  let activeDrag = null;
+
+  function itemName(payload) {
+    if (payload.kind === "tube") return "Test tube";
+    if (SAMPLES[payload.chem]) return SAMPLES[payload.chem].name;
+    if (REAGENTS[payload.chem]) return REAGENTS[payload.chem].name;
+    if (APPARATUS[payload.chem]) return APPARATUS[payload.chem].name;
+    return "item";
+  }
+
   function makeDraggable(el, payload) {
     el.addEventListener("pointerdown", (e) => {
-      const ghost = document.createElement("div");
-      ghost.className = "drag-ghost";
-      ghost.textContent = payload.label ||
-        (payload.kind === "tube" ? "Test tube" :
-         SAMPLES[payload.chem] ? SAMPLES[payload.chem].name :
-         REAGENTS[payload.chem] ? REAGENTS[payload.chem].name :
-         APPARATUS[payload.chem] ? APPARATUS[payload.chem].name : "item");
-      ghost.style.left = e.clientX + "px";
-      ghost.style.top = e.clientY + "px";
-      (document.body || document.documentElement).appendChild(ghost);
-      const drag = { payload, ghost, startX: e.clientX, startY: e.clientY, moved: false };
-      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      const isTouch = e.pointerType === "touch";
+      const startX = e.clientX, startY = e.clientY;
+      let started = false, moved = false, ghost = null, holdTimer = null;
+
+      const begin = () => {
+        started = true;
+        activeDrag = payload;
+        ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.textContent = itemName(payload);
+        ghost.style.left = startX + "px";
+        ghost.style.top = startY + "px";
+        (document.body || document.documentElement).appendChild(ghost);
+        if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      };
+
+      const cleanup = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        activeDrag = null;
+      };
 
       const move = (ev) => {
-        if (Math.abs(ev.clientX - drag.startX) + Math.abs(ev.clientY - drag.startY) > 8) drag.moved = true;
+        if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) > 8) {
+          moved = true;
+          if (!started && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        }
+        if (!started) return;
         ghost.style.left = ev.clientX + "px";
         ghost.style.top = ev.clientY + "px";
       };
-      const cancel = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", cancel);
-        ghost.remove();
-      };
+
       const up = (ev) => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", cancel);
+        cleanup();
+        if (!started) {
+          /* a plain tap still works */
+          if (!moved && payload.from === "shelf") {
+            if (payload.kind === "reagent") pour("reagent", payload.chem, activeTube);
+            else if (payload.kind === "sample") pour("sample", payload.chem, activeTube);
+          } else if (!moved && payload.kind === "bottle") {
+            pour("reagent", payload.chem, activeTube);
+          } else if (!moved && payload.kind === "apparatus") {
+            addApparatus(payload.chem);
+          }
+          return;
+        }
         let tgt = null;
         if (document.elementFromPoint) {
           const under = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -1205,11 +1235,14 @@
           if (!tgt && under && under.closest && under.closest("#workspace")) tgt = $("workspace");
         }
         ghost.remove();
-        handleDrop(payload, tgt, drag.moved);
+        handleDrop(payload, tgt, moved);
       };
+
+      if (isTouch) holdTimer = setTimeout(begin, 240);
+      else begin();
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", cancel);
+      window.addEventListener("pointercancel", up);
     });
   }
 
@@ -1284,6 +1317,7 @@
       const off = document.createElement("button");
       off.className = "tube-off";
       off.textContent = "off";
+      off.addEventListener("pointerdown", (ev) => ev.stopPropagation());
       off.addEventListener("click", () => { t.on = null; renderWorkspace(); });
       slot.appendChild(off);
     }
@@ -1291,6 +1325,7 @@
       const rm = document.createElement("button");
       rm.className = "tube-remove";
       rm.textContent = "x";
+      rm.addEventListener("pointerdown", (ev) => ev.stopPropagation());
       rm.addEventListener("click", () => removeTube(i));
       slot.appendChild(rm);
     }
@@ -1309,16 +1344,16 @@
       el.id = "app-" + a.app;
 
       const sitting = tubes.findIndex(t => t.on === a.app);
-      if (sitting >= 0 || a.lit) el.classList.add("on");
+      const lit = a.lit;
       if (sitting >= 0) el.appendChild(makeTubeSlot(tubes[sitting], sitting));
 
       const graph = document.createElement("div");
       if (a.app === "burner") {
-        graph.innerHTML = `<div class="burner" id="burner"><div class="flame"></div><div class="burner-base"></div></div>`;
+        graph.innerHTML = `<div class="burner${lit ? " on" : ""}" id="burner"><div class="flame"></div><div class="burner-base"></div></div>`;
       } else if (a.app === "lamp") {
-        graph.innerHTML = `<div class="spirit-lamp" id="spirit-lamp"><div class="lamp-flame"></div><div class="lamp-wick"></div><div class="lamp-body"></div><div class="lamp-base"></div></div>`;
+        graph.innerHTML = `<div class="spirit-lamp${lit ? " on" : ""}" id="spirit-lamp"><div class="lamp-flame"></div><div class="lamp-wick"></div><div class="lamp-body"></div><div class="lamp-base"></div></div>`;
       } else if (a.app === "bath") {
-        graph.innerHTML = `<div class="bath" id="bath"><div class="bath-water"></div></div>`;
+        graph.innerHTML = `<div class="bath${lit ? " on" : ""}" id="bath"><div class="bath-water"></div></div>`;
       } else {
         graph.innerHTML = `<div class="bath ice" id="ice"><div class="bath-water"></div>` +
           `<span class="ice-cube" style="left:8px;bottom:8px"></span>` +
@@ -1338,7 +1373,12 @@
         btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">` +
           `<path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-5 2 1 4 3 4 6a6 6 0 0 1-12 0c0-6 5-7 6-10z"></path></svg>` +
           `<span>${a.lit ? "On" : "Light"}</span>`;
-        btn.addEventListener("click", () => { a.lit = !a.lit; renderWorkspace(); });
+        btn.addEventListener("click", () => {
+          a.lit = !a.lit;
+          const waiting = tubes.findIndex(t => t.on === a.app);
+          if (a.lit && waiting >= 0) useApparatus(a.app, waiting);
+          else renderWorkspace();
+        });
         el.appendChild(btn);
       }
       w.appendChild(el);
@@ -1459,17 +1499,30 @@
     const a = APPARATUS[app];
     t.on = app;
     const item = apparatus.find(x => x.app === app);
-    if (item) item.lit = true;
+    if (app !== "bath" && app !== "ice" && (!item || !item.lit)) {
+      log(`Tube ${idx + 1} sits on the <b>${a.name}</b> - light it first.`);
+      renderWorkspace();
+      return;
+    }
 
     if (a.heat === "cool") {
       t.heated = false; t.heatType = null;
       log(`Tube ${idx + 1} chilled in the <b>ice bath</b>.`);
-    } else {
-      t.heated = true; t.heatType = a.heat;
-      log(`Tube ${idx + 1} warmed on the <b>${a.name}</b> (${a.heat === "gentle" ? "gentle" : "strong"} heat).`);
+      renderWorkspace();
+      evaluate(t);
+      return;
     }
+
+    t.heated = false; t.heatType = a.heat;
+    log(`Heating tube ${idx + 1} on the <b>${a.name}</b>...`);
     renderWorkspace();
-    evaluate(t);
+    setTimeout(() => {
+      if (t.on !== app) return;            /* taken off before it got hot */
+      t.heated = true;
+      log(`Tube ${idx + 1} is hot now (${a.heat === "gentle" ? "gentle" : "strong"} heat).`);
+      renderWorkspace();
+      evaluate(t);
+    }, 5000);
   }
 
   // ---------------------------- evaluating ----------------------------
@@ -1642,6 +1695,9 @@
   $("submit-answer").addEventListener("click", submitAnswer);
   $("new-sample").addEventListener("click", () => { $("answer-drawer").classList.remove("open"); startTest(); startTest(); });
   $("reset-btn").addEventListener("click", resetLab);
+  $("workspace").addEventListener("touchmove", (e) => {
+    if (activeDrag && e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   const notesPad = $("notes-pad"), notesText = $("notes-text");
   $("notes-tab").addEventListener("click", () => notesPad.classList.add("open"));
