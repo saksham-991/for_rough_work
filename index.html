@@ -1322,7 +1322,7 @@
       off.addEventListener("click", () => { t.on = null; renderWorkspace(); });
       slot.appendChild(off);
     }
-    if (!t.stock && tubes.length > 1) {
+    if (!t.on && !t.stock && tubes.length > 1) {
       const rm = document.createElement("button");
       rm.className = "tube-remove";
       rm.textContent = "x";
