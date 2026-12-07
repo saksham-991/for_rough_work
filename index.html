@@ -1290,7 +1290,7 @@
         handleDrop(payload, tgt, moved);
       };
 
-      if (isTouch) holdTimer = setTimeout(begin, 240);
+      if (isTouch) holdTimer = setTimeout(begin, 170);
       else begin();
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
@@ -1301,9 +1301,11 @@
   function handleDrop(src, tgt, moved) {
     const targetKind = tgt ? (tgt.dataset ? tgt.dataset.kind : tgt.id === "workspace" ? "workspace" : null) : null;
 
-    // tube dropped on a heat source
+    // tube dropped on a heat source: mount, or take it off if already there
     if (src.kind === "tube" && targetKind === "apparatus") {
-      useApparatus(tgt.dataset.app, Number(src.idx));
+      const t = tubes[Number(src.idx)];
+      if (t && t.on === tgt.dataset.app) { t.on = null; renderWorkspace(); }
+      else useApparatus(tgt.dataset.app, Number(src.idx));
       return;
     }
 
