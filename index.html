@@ -1268,16 +1268,17 @@
 
       const up = (ev) => {
         cleanup();
-        if (!started) {
-          /* a plain tap still works */
-          if (!moved && payload.from === "shelf") {
-            if (payload.kind === "reagent") pour("reagent", payload.chem, activeTube);
-            else if (payload.kind === "sample") pour("sample", payload.chem, activeTube);
-          } else if (!moved && payload.kind === "bottle") {
-            pour("reagent", payload.chem, activeTube);
-          } else if (!moved && payload.kind === "apparatus") {
-            addApparatus(payload.chem);
-          }
+        /* no movement means a tap: send to the active tube */
+        if (!moved && payload.from === "shelf") {
+          if (payload.kind === "reagent") pour("reagent", payload.chem, activeTube);
+          else if (payload.kind === "sample") pour("sample", payload.chem, activeTube);
+          else if (payload.kind === "apparatus") addApparatus(payload.chem);
+          if (ghost) ghost.remove();
+          return;
+        }
+        if (!moved && payload.kind === "bottle") {
+          pour("reagent", payload.chem, activeTube);
+          if (ghost) ghost.remove();
           return;
         }
         let tgt = null;
@@ -1286,7 +1287,7 @@
           tgt = under && under.closest ? under.closest("[data-kind]") : null;
           if (!tgt && under && under.closest && under.closest("#workspace")) tgt = $("workspace");
         }
-        ghost.remove();
+        if (ghost) ghost.remove();
         handleDrop(payload, tgt, moved);
       };
 
