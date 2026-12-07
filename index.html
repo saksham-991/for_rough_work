@@ -283,6 +283,163 @@
       outline: 2px solid #0284c7;
       outline-offset: 2px;
     }
+
+    /* ---------------- virtual chemistry lab ---------------- */
+    #lab-btn {
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 10000;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 40px; padding: 0 14px 0 12px; border-radius: 9999px;
+      font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15,23,42,0.12);
+      color: #0f172a; box-shadow: 0 6px 20px rgba(15,23,42,0.12);
+      cursor: pointer;
+      transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
+    }
+    #lab-btn:hover { background:#0f172a; color:#fff; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,.2); }
+    #lab-btn:active { transform: scale(.96); }
+
+    #lab-overlay { position: fixed; inset: 0; z-index: 10001; background: rgba(15,23,42,.42); visibility: hidden; }
+    #lab-overlay.open { visibility: visible; }
+    #lab-panel { position:absolute; inset:0; width:100%; height:100%; background:#fff; display:flex; flex-direction:column;
+                 transform: translateX(100%); transition: transform .3s cubic-bezier(.22,1,.36,1); overflow:hidden; }
+    #lab-overlay.open #lab-panel { transform: translateX(0); }
+
+    .lab-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #e2e8f0; }
+    .lab-title { font-size:15px; font-weight:700; }
+    .lab-sub { font-size:11.5px; color:#64748b; }
+    .lab-head button, .drawer-head button, .notes-head button { border:0; background:#f1f5f9; border-radius:8px; width:28px; height:28px; font-size:16px; line-height:1; cursor:pointer; color:#334155; }
+
+    .lab-main { flex:1; display:flex; min-height:0; }
+    .lab-shelf { width: 230px; border-right:1px solid #e2e8f0; padding: 10px 12px; overflow-y:auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .shelf-label { font-size: 10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin: 10px 0 6px; }
+    .jar-grid { display:flex; flex-direction:column; gap:6px; }
+    .jar { display:flex; align-items:center; gap:8px; padding:7px 8px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; cursor:grab; font-size:12px; text-align:left; touch-action: pan-y; }
+    .jar:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .jar .dot { width:12px; height:12px; border-radius:4px; flex:0 0 auto; border:1px solid rgba(15,23,42,.18); }
+    .jar .qty { margin-left:auto; font-size:10.5px; color:#64748b; }
+    .jar.empty { opacity:.35; pointer-events:none; }
+    .jar.locked { opacity:.35; pointer-events:none; }
+
+    .lab-bench { flex:1; display:flex; flex-direction:column; min-width:0; padding: 10px 14px; overflow:auto; }
+    .bench-row { display:flex; align-items:flex-end; gap:14px; min-height: 300px; }
+    #workspace { flex:1; min-width:0; display:flex; gap:18px; align-items:flex-end; overflow-x:auto; padding: 8px 6px 14px; scrollbar-width: thin; }
+    #workspace::-webkit-scrollbar { height: 6px; }
+    #workspace::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+    .bench-spacer { flex: 0 0 360px; }
+
+    .apparatus { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border-radius:12px; flex:0 0 auto; }
+    .apparatus.drop-ok { outline: 2px dashed #0ea5e9; background:#f0f9ff; }
+    .app-name { font-size:9.5px; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
+
+    .burner { width:54px; display:flex; flex-direction:column; align-items:center; }
+    .flame { width:20px; height:38px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+             background: radial-gradient(ellipse at 50% 80%, #fef08a 0%, #fb923c 45%, #f97316 70%, rgba(249,115,22,0) 100%);
+             opacity:0; transition: opacity .2s ease; }
+    .burner.on .flame { opacity:1; animation: flicker .22s infinite alternate; }
+    @keyframes flicker { from { transform: scaleY(.92) scaleX(1); } to { transform: scaleY(1.08) scaleX(.94); } }
+    .burner-base { width:44px; height:10px; border-radius:6px; background:#94a3b8; margin-top:2px; }
+
+    .spirit-lamp { width:46px; display:flex; flex-direction:column; align-items:center; }
+    .lamp-flame { width:14px; height:24px; border-radius:50% 50% 40% 40% / 60% 60% 40% 40%;
+                  background: radial-gradient(ellipse at 50% 80%, #fef08a 0%, #fb923c 50%, rgba(249,115,22,0) 100%);
+                  opacity:0; transition: opacity .2s ease; }
+    .spirit-lamp.on .lamp-flame { opacity:1; animation: flicker .25s infinite alternate; }
+    .lamp-wick { width:4px; height:9px; background:#334155; }
+    .lamp-body { width:40px; height:34px; border-radius: 6px 6px 14px 14px; border:2px solid #94a3b8;
+                 background: linear-gradient(180deg, rgba(191,219,254,.75), rgba(148,163,184,.5)); }
+    .lamp-base { width:34px; height:6px; border-radius:4px; background:#94a3b8; }
+
+    .bath { width:64px; height:58px; border:3px solid #94a3b8; border-top:none; border-radius: 0 0 12px 12px; position:relative; overflow:hidden; }
+    .bath-water { position:absolute; left:0; right:0; bottom:0; height:62%; background: rgba(56,189,248,.55); }
+    .bath.ice .bath-water { background: rgba(224,242,254,.95); }
+    .ice-cube { position:absolute; width:12px; height:10px; background: rgba(255,255,255,.95); border-radius:2px; border:1px solid rgba(148,163,184,.6); }
+    .bath.on { box-shadow: 0 0 16px rgba(56,189,248,.6); }
+
+    .bottle { width: 66px; display:flex; flex-direction:column; align-items:center; cursor:grab; touch-action:none; }
+    .bottle-cap { width:18px; height:8px; background:#334155; border-radius: 3px 3px 0 0; }
+    .bottle-body { width:40px; height:52px; border-radius: 5px 5px 10px 10px; border:2px solid #475569; position:relative;
+                   background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(226,232,240,.9)); }
+    .bottle-liquid { position:absolute; left:2px; right:2px; bottom:2px; height:45%; border-radius: 2px 2px 7px 7px; }
+    .bottle-label { font-size:9px; text-align:center; color:#334155; max-width:66px; line-height:1.2; margin-top:3px; }
+
+    .tube-slot { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; padding: 4px; border-radius: 14px; touch-action:none; cursor:grab; }
+    .tube-slot.active { background: #f1f5f9; }
+    .tube { width:78px; height:190px; border:3px solid #cbd5e1; border-top:none; border-radius: 0 0 40px 40px; position:relative; overflow:hidden; background: rgba(255,255,255,.55); transition: box-shadow .3s ease; }
+    .tube-slot.active .tube { border-color:#334155; }
+    .tube.mirror { box-shadow: inset 0 0 24px rgba(203,213,225,.9); border-color:#94a3b8; }
+    .tube.heating { box-shadow: 0 0 18px rgba(249,115,22,.5); }
+    .tube.chilled { box-shadow: 0 0 18px rgba(56,189,248,.5); }
+    .tube-liquid { position:absolute; left:0; right:0; bottom:0; height:0%; background:#e2e8f0; transition: height .45s ease, background .45s ease; }
+    .tube-particles { position:absolute; inset:0; pointer-events:none; }
+    .pt { position:absolute; bottom:12%; width:5px; height:5px; border-radius:50%; background:#fff; opacity:.9; }
+    .pt.rise { animation: rise 2.6s linear forwards; }
+    .pt.fall { animation: fall 2s ease-in forwards; }
+    @keyframes rise { from { transform: translateY(0); opacity:.9; } to { transform: translateY(-140px); opacity:0; } }
+    @keyframes fall { from { transform: translateY(-100px); opacity:1; } to { transform: translateY(0); opacity:0; } }
+    .tube-caption { font-size:11px; color:#64748b; max-width:110px; text-align:center; min-height:14px; }
+    .tube-remove { position:absolute; top:0; right:0; width:20px; height:20px; border-radius:50%; border:0; background:#e2e8f0; color:#334155; font-size:11px; line-height:1; cursor:pointer; }
+
+    .drag-ghost { position: fixed; z-index: 10005; pointer-events:none; transform: translate(-50%,-50%);
+                  background:#0f172a; color:#fff; font-size:11.5px; padding:5px 9px; border-radius:999px;
+                  box-shadow: 0 8px 20px rgba(15,23,42,.3); opacity:.92; }
+
+    .bench-actions { display:flex; flex-wrap:wrap; gap:8px; padding:8px 0; }
+    .bench-actions button { border:1px solid #cbd5e1; background:#f8fafc; border-radius:9px; padding:7px 12px; font-size:12px; font-weight:600; color:#0f172a; cursor:pointer; }
+    .bench-actions button:hover { background:#e2e8f0; }
+    .bench-actions button:disabled { opacity:.4; pointer-events:none; }
+    .bench-actions button.primary { background:#0f172a; color:#fff; border-color:#0f172a; }
+
+    .bench-hint { font-size:11.5px; color:#64748b; padding: 2px 0 6px; }
+    .bench-log { flex:1; min-height:70px; max-height:110px; overflow:hidden; border-top:1px solid #e2e8f0; padding-top:6px; font-size:12.5px; }
+    .log-line { padding:6px 0; border-bottom:1px dashed #eef2f7; color:#334155; transition: opacity .4s ease, max-height .4s ease, padding .4s ease; overflow:hidden; }
+    .log-line b { color:#0f172a; }
+    .log-line:nth-child(1) { opacity: 1; }
+    .log-line:nth-child(2) { opacity: .35; }
+    .log-line:nth-child(n+3) { opacity: 0; max-height: 0; padding: 0; border: 0; }
+    .apparatus .tube-slot { margin-bottom: -4px; }
+
+    .answer-drawer { position:absolute; top:0; right:0; bottom:0; width:min(340px, 90%); background:#fff; border-left:1px solid #e2e8f0;
+                     box-shadow:-10px 0 30px rgba(15,23,42,.12); transform: translateX(105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
+                     display:flex; flex-direction:column; padding: 12px 14px; gap:10px; z-index: 6; }
+    .answer-drawer.open { transform: translateX(0); }
+    @media (max-width: 720px) {
+      .answer-drawer { top:auto; left:0; right:0; width:100%; height:64%; border-left:0; border-top:1px solid #e2e8f0; border-radius:16px 16px 0 0; transform: translateY(105%); }
+      .answer-drawer.open { transform: translateY(0); }
+    }
+    .drawer-head { display:flex; align-items:center; justify-content:space-between; font-size:13.5px; font-weight:700; }
+    .answer-options { display:flex; flex-direction:column; gap:6px; overflow:auto; }
+    .answer-opt { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:10px; font-size:13px; cursor:pointer; }
+    .answer-opt:has(input:checked) { border-color:#0f172a; background:#f1f5f9; }
+    .answer-opt .dot { width:12px; height:12px; border-radius:4px; }
+    .answer-feedback { font-size:12.5px; line-height:1.45; min-height:16px; }
+    .answer-feedback.good { color:#15803d; }
+    .answer-feedback.warn { color:#b45309; }
+    .answer-feedback.bad { color:#b91c1c; }
+    #submit-answer, #new-sample { border:0; border-radius:10px; padding:9px 12px; font-weight:700; font-size:13px; cursor:pointer; }
+    #submit-answer { background:#0f172a; color:#fff; }
+    #new-sample { background:#e2e8f0; color:#0f172a; }
+
+    /* cardboard notes pad */
+    .notes-tab { position:absolute; right:0; top:32%; z-index:7; writing-mode: vertical-rl; transform: rotate(180deg);
+                 background:#fef3c7; border:1px solid #f59e0b; border-right:0; border-radius: 10px 0 0 10px;
+                 padding:10px 6px; font-size:11.5px; font-weight:700; color:#92400e; cursor:pointer;
+                 box-shadow: -4px 2px 10px rgba(146,64,14,.15); }
+    .notes-pad { position:absolute; top:0; right:0; bottom:0; width:min(300px, 86%); z-index:8;
+                 background: repeating-linear-gradient(#fef9e7, #fef9e7 26px, #fde68a 27px);
+                 border-left:2px solid #f59e0b; box-shadow: -10px 0 30px rgba(146,64,14,.18);
+                 transform: translateX(105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
+                 display:flex; flex-direction:column; padding:10px 12px; gap:8px; }
+    .notes-pad.open { transform: translateX(0); }
+    @media (max-width: 720px) { .notes-pad { top:auto; left:0; right:0; width:100%; height:52%; border-left:0; border-top:2px solid #f59e0b; transform: translateY(105%); border-radius:14px 14px 0 0; } .notes-pad.open { transform: translateY(0); } }
+    .notes-head { display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; color:#92400e; }
+    #notes-text { flex:1; width:100%; border:0; outline:none; resize:none; background:transparent;
+                  font-family: 'Inter', inherit; font-size:13.5px; line-height:27px; color:#422006; }
+    .hidden { display:none !important; }
   </style>
 </head>
 <body>
@@ -319,6 +476,68 @@
       <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
     </svg>
   </a>
+
+
+  <button id="lab-btn" aria-label="Open the virtual chemistry lab" title="Virtual Lab">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 3h6"></path><path d="M10 3v6.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"></path><path d="M7.5 15h9"></path>
+    </svg>
+    <span>Lab</span>
+  </button>
+
+  <div id="lab-overlay" aria-hidden="true">
+    <div id="lab-panel" role="dialog" aria-label="Virtual chemistry lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-title">Virtual Chemistry Lab</div>
+          <div class="lab-sub" id="lab-mode">Free play</div>
+        </div>
+        <button id="lab-close" aria-label="Close lab">&times;</button>
+      </div>
+
+      <div class="lab-main">
+        <aside class="lab-shelf">
+          <div class="shelf-label">Samples</div>
+          <div id="shelf-samples" class="jar-grid"></div>
+          <div class="shelf-label">Reagents</div>
+          <div id="shelf-reagents" class="jar-grid"></div>
+          <div class="shelf-label">Apparatus</div>
+          <div id="shelf-apparatus" class="jar-grid"></div>
+        </aside>
+
+        <section class="lab-bench">
+          <div class="bench-row">
+            <div id="workspace"></div>
+          </div>
+
+          <div class="bench-actions">
+            <button id="clean-btn">Clean tube</button>
+            <button id="add-tube-btn">+ Tube</button>
+            <button id="test-btn" class="primary">Test me</button>
+            <button id="answer-btn" disabled>Answer</button>
+            <button id="reset-btn">Reset lab</button>
+          </div>
+          <div class="bench-hint">Drag a jar to the bench to get a bottle, then drag the bottle onto a tube to pour. Drag a tube onto a burner or bath to heat it.</div>
+
+          <div id="bench-log" class="bench-log"></div>
+        </section>
+      </div>
+
+      <div id="notes-tab" class="notes-tab">Add Notes</div>
+      <aside id="notes-pad" class="notes-pad">
+        <div class="notes-head">Lab notes<button id="notes-close" aria-label="Close notes">&times;</button></div>
+        <textarea id="notes-text" placeholder="Write your observations..."></textarea>
+      </aside>
+
+      <aside id="answer-drawer" class="answer-drawer" aria-hidden="true">
+        <div class="drawer-head"><span>Which functional group?</span><button id="drawer-close" aria-label="Close answer card">&times;</button></div>
+        <div id="answer-options" class="answer-options"></div>
+        <div id="answer-feedback" class="answer-feedback"></div>
+        <button id="submit-answer">Submit answer</button>
+        <button id="new-sample" class="hidden">New sample</button>
+      </aside>
+    </div>
+  </div>
 
   <script>
     // Top-to-bottom spine, three ranked CBSE tests per group:
@@ -419,7 +638,7 @@
         type: "branch",
         tag: "Alcohol: Rank 3 - Confirmatory",
         title: "Lucas Test",
-        desc: "<b>ZnCl2 + conc. HCl</b> - cloudy: 3&deg; fast, 2&deg; ~5 min, 1&deg; on heat. <b>Confirms alcohol + class</b>."
+        desc: "<b>ZnCl2 + conc. HCl</b> - cloudy: 3&deg; fast, 2&deg; ~5 min, 1&deg; on heat. Or warm with <b>acetic acid + H2SO4</b> - fruity ester smell. <b>Confirms alcohol</b>."
       },
       {
         id: "res_alcohol",
@@ -803,5 +1022,571 @@
     fitToScreen();
     window.addEventListener("resize", fitToScreen);
   </script>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  const SAMPLES = {
+    cooh:    { name: "Carboxylic Acid", color: "#f8fafc" },
+    phenol:  { name: "Phenol",          color: "#fdf2f8" },
+    alcohol: { name: "Alcohol",         color: "#f0f9ff" },
+    aldehyde:{ name: "Aldehyde",        color: "#fefce8" },
+    ketone:  { name: "Ketone",          color: "#faf5ff" },
+    amine:   { name: "Primary Amine",   color: "#fef9c3" }
+  };
+
+  const REAGENTS = {
+    fecl3:   { name: "Neutral FeCl3",          qty: 12, color: "#ca8a04" },
+    br2:     { name: "Bromine Water",          qty: 12, color: "#b45309" },
+    nahco3:  { name: "NaHCO3",                 qty: 10, color: "#f8fafc" },
+    ester:   { name: "Ethanol + H2SO4",        qty: 10, color: "#f1f5f9" },
+    acetic:  { name: "Glacial Acetic Acid",    qty: 10, color: "#f8fafc" },
+    na:      { name: "Sodium Metal",           qty: 10, color: "#cbd5e1" },
+    can:     { name: "Ceric Ammonium Nitrate", qty: 10, color: "#ea580c" },
+    lucas:   { name: "Lucas Reagent",          qty: 10, color: "#f1f5f9" },
+    dnp:     { name: "2,4-DNP",                qty: 12, color: "#dc2626" },
+    fehlingA:{ name: "Fehling A (CuSO4)",      qty: 10, color: "#2563eb" },
+    fehlingB:{ name: "Fehling B (tartrate + NaOH)", qty: 10, color: "#f1f5f9" },
+    agno3:   { name: "AgNO3 Solution",         qty: 10, color: "#f8fafc" },
+    nh4oh:   { name: "Dilute NH4OH",           qty: 10, color: "#f8fafc" },
+    i2naoh:  { name: "Iodine + NaOH",          qty: 10, color: "#78350f" },
+    litmus:  { name: "Red Litmus Paper",       qty: 99, color: "#ef4444" },
+    chcl3:   { name: "CHCl3 + alc. KOH",       qty: 10, color: "#f1f5f9" },
+    hinsberg:{ name: "Hinsberg Reagent",       qty: 10, color: "#f1f5f9" }
+  };
+
+  const APPARATUS = {
+    burner: { name: "Burner", heat: "strong" },
+    lamp:   { name: "Spirit Lamp", heat: "strong" },
+    bath:   { name: "Water Bath", heat: "gentle" },
+    ice:    { name: "Ice Bath", heat: "cool" }
+  };
+
+  // Matched against EVERYTHING inside a tube, most specific first.
+  const RULES = [
+    { need: ["phenol", "fecl3"], effect: "violet", text: "Violet colour - phenolic group." },
+    { need: ["phenol", "br2"], effect: "whiteprecip", text: "White precipitate of 2,4,6-tribromophenol." },
+    { need: ["cooh", "nahco3"], effect: "gas", text: "Brisk effervescence of CO2 - only -COOH does this." },
+    { need: ["phenol", "nahco3"], effect: "none", text: "No effervescence - phenols do not release CO2 from NaHCO3." },
+    { need: ["cooh", "ester"], heat: true, effect: "smell", text: "Sweet fruity ester smell." },
+    { need: ["alcohol", "can"], effect: "red", text: "Deep red colour - alcohol." },
+    { need: ["alcohol", "lucas"], effect: "cloudy", text: "Cloudy liquid - alcohol (3 degree fast, 2 degree ~5 min, 1 degree on heat)." },
+    { need: ["alcohol", "na"], effect: "gas", text: "Hydrogen bubbles - any acidic hydrogen does this." },
+    { need: ["alcohol", "acetic"], heat: true, effect: "smell", text: "Fruity ethyl acetate smell - alcohol confirmed." },
+    { need: ["aldehyde", "agno3", "nh4oh"], heat: true, gentle: true, effect: "mirror", text: "Silver mirror - aldehyde." },
+    { need: ["aldehyde", "fehlingA", "fehlingB"], heat: true, effect: "redprecip", text: "Red precipitate of Cu2O - aldehyde." },
+    { need: ["ketone", "agno3", "nh4oh"], heat: true, gentle: true, effect: "none", text: "No silver mirror - ketone." },
+    { need: ["ketone", "fehlingA", "fehlingB"], heat: true, effect: "none", text: "No red precipitate - ketone." },
+    { need: ["ketone", "i2naoh"], heat: true, effect: "yellowprecip", text: "Yellow CHI3 precipitate with sharp smell - CH3CO-." },
+    { need: ["aldehyde", "dnp"], effect: "orangeprecip", text: "Yellow-orange precipitate - carbonyl present." },
+    { need: ["ketone", "dnp"], effect: "orangeprecip", text: "Yellow-orange precipitate - carbonyl present." },
+    { need: ["amine", "litmus"], effect: "bluelitmus", text: "Red litmus turns blue - basic." },
+    { need: ["amine", "chcl3"], heat: true, effect: "smell", text: "Foul isocyanide smell - primary amine." },
+    { need: ["amine", "hinsberg"], effect: "none", text: "Sulphonamide dissolves in KOH - 1 degree amine." },
+    { need: ["cooh", "litmus"], effect: "redlitmus", text: "Blue litmus turns red - acidic." },
+    { need: ["phenol", "litmus"], effect: "redlitmus", text: "Blue litmus turns red - weakly acidic." }
+  ];
+
+  const state = { mode: "free", unknown: null, tested: new Set() };
+  let tubes = [];
+  let apparatus = [];        // { uid, app }
+  let bottles = [];          // { uid, chem }
+  let activeTube = 0;
+  let uidSeq = 0;
+
+  function newTube(stock) {
+    return { id: ++uidSeq, contents: new Set(), sample: null, isSample: false,
+             stock: !!stock, portions: 0, level: 0, color: "#e2e8f0",
+             mirror: false, heated: false, heatType: null, on: null };
+  }
+
+  function log(msg) {
+    const box = $("bench-log");
+    const line = document.createElement("div");
+    line.className = "log-line";
+    line.innerHTML = msg;
+    box.prepend(line);
+    while (box.children.length > 60) box.lastChild.remove();
+  }
+
+  function caption(t) {
+    if (t.stock) return "Unknown sample (stock)";
+    if (t.sample && t.isSample) return SAMPLES[t.sample].name + " portion";
+    if (t.sample) return SAMPLES[t.sample].name;
+    return "Empty test tube";
+  }
+
+  // ------------------------------- shelf -------------------------------
+  function renderShelf() {
+    const s = $("shelf-samples"), r = $("shelf-reagents"), a = $("shelf-apparatus");
+    s.innerHTML = ""; r.innerHTML = ""; a.innerHTML = "";
+    for (const [id, d] of Object.entries(SAMPLES)) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "jar" + (state.mode === "test" ? " locked" : "");
+      el.innerHTML = `<span class="dot" style="background:${d.color}"></span><span>${d.name}</span>`;
+      makeDraggable(el, { from: "shelf", kind: "sample", chem: id });
+      s.appendChild(el);
+    }
+    for (const [id, d] of Object.entries(REAGENTS)) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "jar" + (d.qty <= 0 ? " empty" : "");
+      el.innerHTML = `<span class="dot" style="background:${d.color}"></span><span>${d.name}</span><span class="qty">${d.qty}</span>`;
+      makeDraggable(el, { from: "shelf", kind: "reagent", chem: id });
+      r.appendChild(el);
+    }
+    for (const [id, d] of Object.entries(APPARATUS)) {
+      if (id === "burner" || id === "lamp") continue;   // already on the bench
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "jar";
+      el.innerHTML = `<span class="dot" style="background:#94a3b8"></span><span>${d.name}</span>`;
+      makeDraggable(el, { from: "shelf", kind: "apparatus", chem: id });
+      a.appendChild(el);
+    }
+  }
+
+  // ---------------------------- drag and drop ----------------------------
+  function makeDraggable(el, payload) {
+    el.addEventListener("pointerdown", (e) => {
+      const ghost = document.createElement("div");
+      ghost.className = "drag-ghost";
+      ghost.textContent = payload.label ||
+        (payload.kind === "tube" ? "Test tube" :
+         SAMPLES[payload.chem] ? SAMPLES[payload.chem].name :
+         REAGENTS[payload.chem] ? REAGENTS[payload.chem].name :
+         APPARATUS[payload.chem] ? APPARATUS[payload.chem].name : "item");
+      ghost.style.left = e.clientX + "px";
+      ghost.style.top = e.clientY + "px";
+      (document.body || document.documentElement).appendChild(ghost);
+      const drag = { payload, ghost, startX: e.clientX, startY: e.clientY, moved: false };
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+
+      const move = (ev) => {
+        if (Math.abs(ev.clientX - drag.startX) + Math.abs(ev.clientY - drag.startY) > 8) drag.moved = true;
+        ghost.style.left = ev.clientX + "px";
+        ghost.style.top = ev.clientY + "px";
+      };
+      const cancel = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", cancel);
+        ghost.remove();
+      };
+      const up = (ev) => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", cancel);
+        let tgt = null;
+        if (document.elementFromPoint) {
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          tgt = under && under.closest ? under.closest("[data-kind]") : null;
+          if (!tgt && under && under.closest && under.closest("#workspace")) tgt = $("workspace");
+        }
+        ghost.remove();
+        handleDrop(payload, tgt, drag.moved);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", cancel);
+    });
+  }
+
+  function handleDrop(src, tgt, moved) {
+    const targetKind = tgt ? (tgt.dataset ? tgt.dataset.kind : tgt.id === "workspace" ? "workspace" : null) : null;
+
+    // tube dropped on a heat source
+    if (src.kind === "tube" && targetKind === "apparatus") {
+      useApparatus(tgt.dataset.app, Number(src.idx));
+      return;
+    }
+
+    // anything dropped on a tube
+    if (targetKind === "tube") {
+      const idx = Number(tgt.dataset.idx);
+      if (src.kind === "sample" || src.kind === "reagent") pour(src.kind, src.chem, idx);
+      else if (src.kind === "bottle") pour("reagent", src.chem, idx);
+      return;
+    }
+
+    // tube dropped back on the bench: take it off the heat source
+    if (src.kind === "tube" && (targetKind === "workspace" || !tgt)) {
+      const t = tubes[Number(src.idx)];
+      if (t) { t.on = null; renderWorkspace(); }
+      return;
+    }
+
+    // shelf item dropped on the bench
+    if (src.from === "shelf" && src.kind !== "sample" && (targetKind === "workspace" || !tgt)) {
+      if (src.kind === "reagent") addBottle(src.chem);
+      else addApparatus(src.chem);
+      return;
+    }
+
+    // tap fallback: a jar tapped goes to the active tube
+    if (src.from === "shelf" && !moved && src.kind !== "apparatus") {
+      if (src.kind === "reagent") pour("reagent", src.chem, activeTube);
+      else pour("sample", src.chem, activeTube);
+    }
+  }
+
+  // ----------------------------- workspace -----------------------------
+  function addApparatus(app) {
+    if (apparatus.some(a => a.app === app)) { log(`${APPARATUS[app].name} is already on the bench.`); return; }
+    apparatus.push({ uid: ++uidSeq, app });
+    renderWorkspace();
+    log(`Placed the <b>${APPARATUS[app].name}</b> on the bench.`);
+  }
+
+  function addBottle(chem) {
+    if (bottles.some(b => b.chem === chem)) { log(`${REAGENTS[chem].name} is already on the bench.`); return; }
+    bottles.push({ uid: ++uidSeq, chem });
+    renderWorkspace();
+    log(`Took out a bottle of <b>${REAGENTS[chem].name}</b>.`);
+  }
+
+  function makeTubeSlot(t, i) {
+    const slot = document.createElement("div");
+    slot.className = "tube-slot" + (i === activeTube ? " active" : "");
+    slot.dataset.kind = "tube";
+    slot.dataset.idx = String(i);
+    slot.innerHTML =
+      `<div class="tube${t.mirror ? " mirror" : ""}${t.heated ? " heating" : ""}" id="tube-${t.id}">` +
+      `<div class="tube-liquid" id="liq-${t.id}" style="height:${t.level}%; background:${t.color}"></div>` +
+      `<div class="tube-particles" id="par-${t.id}"></div></div>` +
+      `<div class="tube-caption">${caption(t)}</div>`;
+    slot.addEventListener("pointerdown", () => { activeTube = i; });
+    makeDraggable(slot, { from: "bench", kind: "tube", idx: i });
+    if (!t.stock && tubes.length > 1) {
+      const rm = document.createElement("button");
+      rm.className = "tube-remove";
+      rm.textContent = "x";
+      rm.addEventListener("click", () => removeTube(i));
+      slot.appendChild(rm);
+    }
+    return slot;
+  }
+
+  function renderWorkspace() {
+    const w = $("workspace");
+    w.innerHTML = "";
+
+    for (const a of apparatus) {
+      const el = document.createElement("div");
+      el.className = "apparatus";
+      el.dataset.kind = "apparatus";
+      el.dataset.app = a.app;
+      el.id = "app-" + a.app;
+
+      const sitting = tubes.findIndex(t => t.on === a.app);
+      if (sitting >= 0) el.classList.add("on");
+      if (sitting >= 0) el.appendChild(makeTubeSlot(tubes[sitting], sitting));
+
+      const graph = document.createElement("div");
+      if (a.app === "burner") {
+        graph.innerHTML = `<div class="burner" id="burner"><div class="flame"></div><div class="burner-base"></div></div>`;
+      } else if (a.app === "lamp") {
+        graph.innerHTML = `<div class="spirit-lamp" id="spirit-lamp"><div class="lamp-flame"></div><div class="lamp-wick"></div><div class="lamp-body"></div><div class="lamp-base"></div></div>`;
+      } else if (a.app === "bath") {
+        graph.innerHTML = `<div class="bath" id="bath"><div class="bath-water"></div></div>`;
+      } else {
+        graph.innerHTML = `<div class="bath ice" id="ice"><div class="bath-water"></div>` +
+          `<span class="ice-cube" style="left:8px;bottom:8px"></span>` +
+          `<span class="ice-cube" style="left:26px;bottom:14px"></span>` +
+          `<span class="ice-cube" style="left:16px;bottom:26px"></span></div>`;
+      }
+      el.appendChild(graph);
+
+      const nm = document.createElement("div");
+      nm.className = "app-name";
+      nm.textContent = APPARATUS[a.app].name;
+      el.appendChild(nm);
+      w.appendChild(el);
+    }
+
+    tubes.forEach((t, i) => {
+      if (t.on) return;   // it is sitting on its heat source
+      w.appendChild(makeTubeSlot(t, i));
+    });
+
+    for (const bo of bottles) {
+      const el = document.createElement("div");
+      el.className = "bottle";
+      el.dataset.kind = "bottle";
+      el.dataset.chem = bo.chem;
+      el.innerHTML = `<div class="bottle-cap"></div>` +
+        `<div class="bottle-body"><div class="bottle-liquid" style="background:${REAGENTS[bo.chem].color}"></div></div>` +
+        `<div class="bottle-label">${REAGENTS[bo.chem].name}</div>`;
+      makeDraggable(el, { from: "bench", kind: "bottle", chem: bo.chem });
+      w.appendChild(el);
+    }
+
+    const spacer = document.createElement("div");
+    spacer.className = "bench-spacer";
+    w.appendChild(spacer);
+  }
+
+  function addTube() {
+    tubes.push(newTube(false));
+    activeTube = tubes.length - 1;
+    renderWorkspace();
+  }
+
+  function removeTube(idx) {
+    if (tubes.length <= 1 || tubes[idx].stock) return;
+    tubes.splice(idx, 1);
+    if (activeTube >= tubes.length) activeTube = tubes.length - 1;
+    renderWorkspace();
+  }
+
+  // ------------------------------ pouring ------------------------------
+  function pour(kind, chem, idx) {
+    const t = tubes[idx];
+    if (!t) return;
+
+    if (kind === "sample") {
+      if (state.mode === "test") return;
+      if (t.stock) return;
+      t.contents.add(chem);
+      t.sample = chem; t.isSample = true;
+      t.level = Math.min(t.level + 15, 74); t.color = SAMPLES[chem].color;
+      log(`Poured <b>${SAMPLES[chem].name}</b> into tube ${idx + 1}.`);
+      renderWorkspace();
+      return;
+    }
+
+    const r = REAGENTS[chem];
+    if (r.qty <= 0) return;
+
+    if (state.mode === "test") {
+      if (t.stock) { log("Never add reagent to the stock sample - take a portion in a clean tube."); return; }
+      if (t.contents.size === 0) {
+        const stock = tubes.find(x => x.stock);
+        if (!stock || stock.portions <= 0) { log("No unknown sample left - answer with what you have."); return; }
+        stock.portions--;
+        t.contents.add(state.unknown);
+        t.sample = state.unknown; t.isSample = true;
+        t.level = 18; t.color = SAMPLES[state.unknown].color;
+        log(`Took a portion of the unknown into tube ${idx + 1} (${stock.portions} portions left in stock).`);
+      } else if (!t.isSample) {
+        log("That tube holds something else - use a clean tube.");
+        return;
+      }
+    } else if (!t.sample) {
+      log("Add a sample first.");
+      return;
+    }
+
+    r.qty--; renderShelf();
+    t.contents.add(chem);
+    t.level = Math.min(t.level + 12, 74);
+    renderWorkspace();
+    evaluate(t);
+  }
+
+  // ------------------------------- heating ------------------------------
+  function useApparatus(app, idx) {
+    const t = tubes[idx];
+    if (!t) return;
+    const a = APPARATUS[app];
+    t.on = app;
+
+    if (a.heat === "cool") {
+      t.heated = false; t.heatType = null;
+      log(`Tube ${idx + 1} chilled in the <b>ice bath</b>.`);
+    } else {
+      t.heated = true; t.heatType = a.heat;
+      log(`Tube ${idx + 1} warmed on the <b>${a.name}</b> (${a.heat === "gentle" ? "gentle" : "strong"} heat).`);
+    }
+    renderWorkspace();
+    evaluate(t);
+  }
+
+  // ---------------------------- evaluating ----------------------------
+  function evaluate(t) {
+    let matched = null, pending = null, warned = null;
+    for (const rule of RULES) {
+      if (!rule.need.every(s => t.contents.has(s))) continue;
+      if (rule.heat && !t.heated) { if (!pending) pending = rule; continue; }
+      if (rule.gentle && t.heatType !== "gentle") { if (!warned) warned = rule; continue; }
+      matched = rule; break;
+    }
+
+    const idx = tubes.indexOf(t) + 1;
+    if (!matched) {
+      if (pending) log(`<b>Tube ${idx}:</b> nothing visible yet - warm it.`);
+      else if (warned) log(`<b>Tube ${idx}:</b> use a water bath for this one - a flame would decompose the reagent.`);
+      else log(`<b>Tube ${idx}:</b> no visible change.`);
+      return;
+    }
+
+    const extras = [...t.contents].filter(s => !matched.need.includes(s));
+    if (extras.length > 0) {
+      t.color = "#a8a29e";
+      log(`<b>Tube ${idx}:</b> mixed mess - ${extras.length} extra reagent(s) in the tube. The colour is muddy and the test is unreliable. Rinse and use a fresh portion.`);
+      renderWorkspace();
+      return;
+    }
+
+    if (matched.effect !== "none") applyEffect(t, matched.effect);
+    log(`<b>Tube ${idx}:</b> ${matched.text}`);
+    if (state.mode === "test" && t.isSample && t.sample && matched.need.includes(t.sample) && matched.effect !== "none")
+      state.tested.add(t.sample);
+    renderWorkspace();
+    spawn(t.id, matched.effect);
+  }
+
+  function applyEffect(t, effect) {
+    const colors = { violet: "#7c3aed", red: "#dc2626", cloudy: "#f1f5f9" };
+    if (colors[effect]) t.color = colors[effect];
+    if (effect === "mirror") t.mirror = true;
+  }
+
+  function spawn(tid, kind) {
+    if (kind === "none" || kind === "smell" || kind === "redlitmus" || kind === "bluelitmus") return;
+    const box = $("par-" + tid);
+    if (!box) return;
+    const colors = { gas: "#e2e8f0", whiteprecip: "#ffffff", orangeprecip: "#fb923c",
+                     redprecip: "#dc2626", yellowprecip: "#fde047", mirror: "#94a3b8",
+                     cloudy: "#e2e8f0", violet: "#a78bfa", red: "#fca5a5" };
+    const rise = kind === "gas";
+    const n = rise ? 26 : 12;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span");
+      p.className = "pt " + (rise ? "rise" : "fall");
+      p.style.left = (10 + Math.random() * 56) + "px";
+      p.style.background = colors[kind] || "#fff";
+      p.style.animationDelay = (Math.random() * (rise ? 1.6 : 0.5)) + "s";
+      box.appendChild(p);
+      setTimeout(() => p.remove(), 4600);
+    }
+  }
+
+  function cleanTube() {
+    const t = tubes[activeTube];
+    if (!t) return;
+    if (t.stock) { log("The stock sample cannot be rinsed away."); return; }
+    t.contents.clear(); t.sample = null; t.isSample = false;
+    t.heated = false; t.heatType = null; t.level = 0; t.color = "#e2e8f0"; t.mirror = false; t.on = null;
+    log(`Rinsed tube ${activeTube + 1}.`);
+    renderWorkspace();
+  }
+
+  // ------------------------------- tests -------------------------------
+  function startTest() {
+    if (state.mode === "test") {
+      state.mode = "free"; state.unknown = null; state.tested = new Set();
+      $("lab-mode").textContent = "Free play";
+      $("test-btn").textContent = "Test me";
+      $("answer-btn").disabled = true;
+      tubes = [newTube(false), newTube(false)];
+      activeTube = 0;
+      renderShelf(); renderWorkspace();
+      log("Back to free play.");
+      return;
+    }
+    const keys = Object.keys(SAMPLES);
+    state.mode = "test";
+    state.unknown = keys[Math.floor(Math.random() * keys.length)];
+    state.tested = new Set();
+    const slot = newTube(true);
+    slot.sample = state.unknown;
+    slot.isSample = true;
+    slot.contents.add(state.unknown);
+    slot.portions = 8;
+    slot.level = 18;
+    slot.color = "#e2e8f0";
+    tubes = [slot, newTube(false)];
+    activeTube = 1;
+    $("lab-mode").textContent = "Test mode - identify the unknown sample";
+    $("test-btn").textContent = "Stop test";
+    $("answer-btn").disabled = false;
+    log("Tube 1 holds the stock unknown (8 portions). Take a portion in a clean tube for each test.");
+    renderShelf(); renderWorkspace();
+  }
+
+  function openAnswer() {
+    if (state.mode !== "test") return;
+    const box = $("answer-options");
+    box.innerHTML = "";
+    for (const [id, d] of Object.entries(SAMPLES)) {
+      const lab = document.createElement("label");
+      lab.className = "answer-opt";
+      lab.innerHTML = `<input type="radio" name="ans" value="${id}"><span class="dot" style="background:${d.color}"></span><span>${d.name}</span>`;
+      box.appendChild(lab);
+    }
+    $("answer-feedback").innerHTML = "";
+    $("submit-answer").classList.remove("hidden");
+    $("new-sample").classList.add("hidden");
+    $("answer-drawer").classList.add("open");
+  }
+
+  function submitAnswer() {
+    const picked = document.querySelector('input[name="ans"]:checked');
+    const fb = $("answer-feedback");
+    if (!picked) { fb.className = "answer-feedback warn"; fb.textContent = "Pick an option first."; return; }
+    const chosen = picked.value, truth = state.unknown;
+    if (chosen === truth && state.tested.size > 0) {
+      fb.className = "answer-feedback good";
+      fb.innerHTML = `Correct - it was <b>${SAMPLES[truth].name}</b>.`;
+    } else if (chosen === truth) {
+      fb.className = "answer-feedback warn";
+      fb.innerHTML = "Right group, but you never ran a confirmatory test on it - that is a guess, not an analysis.";
+    } else {
+      fb.className = "answer-feedback bad";
+      fb.innerHTML = `Not quite. The sample was <b>${SAMPLES[truth].name}</b>.`;
+    }
+    $("submit-answer").classList.add("hidden");
+    $("new-sample").classList.remove("hidden");
+  }
+
+  function resetLab() {
+    state.mode = "free"; state.unknown = null; state.tested = new Set();
+    for (const r of Object.values(REAGENTS)) r.qty = r.qty0;
+    tubes = [newTube(false), newTube(false)];
+    apparatus = [{ uid: ++uidSeq, app: "burner" }, { uid: ++uidSeq, app: "lamp" }];
+    bottles = [];
+    activeTube = 0;
+    $("lab-mode").textContent = "Free play";
+    $("test-btn").textContent = "Test me";
+    $("answer-btn").disabled = true;
+    $("answer-drawer").classList.remove("open");
+    $("bench-log").innerHTML = "";
+    renderShelf(); renderWorkspace();
+    log("Lab reset. Everything is clean and stocked.");
+  }
+
+  // -------------------------------- wire --------------------------------
+  $("lab-btn").addEventListener("click", () => $("lab-overlay").classList.add("open"));
+  $("lab-close").addEventListener("click", () => $("lab-overlay").classList.remove("open"));
+  $("clean-btn").addEventListener("click", cleanTube);
+  $("add-tube-btn").addEventListener("click", addTube);
+  $("test-btn").addEventListener("click", startTest);
+  $("answer-btn").addEventListener("click", openAnswer);
+  $("drawer-close").addEventListener("click", () => $("answer-drawer").classList.remove("open"));
+  $("submit-answer").addEventListener("click", submitAnswer);
+  $("new-sample").addEventListener("click", () => { $("answer-drawer").classList.remove("open"); startTest(); startTest(); });
+  $("reset-btn").addEventListener("click", resetLab);
+
+  const notesPad = $("notes-pad"), notesText = $("notes-text");
+  $("notes-tab").addEventListener("click", () => notesPad.classList.add("open"));
+  $("notes-close").addEventListener("click", () => notesPad.classList.remove("open"));
+  try { notesText.value = localStorage.getItem("lab-notes") || ""; } catch (err) {}
+  notesText.addEventListener("input", () => { try { localStorage.setItem("lab-notes", notesText.value); } catch (err) {} });
+
+  for (const r of Object.values(REAGENTS)) r.qty0 = r.qty;
+  tubes = [newTube(false), newTube(false)];
+  apparatus = [{ uid: ++uidSeq, app: "burner" }, { uid: ++uidSeq, app: "lamp" }];
+  renderShelf();
+  renderWorkspace();
+  log("Welcome to the bench. Drag a jar to the bench for a bottle, then drag the bottle onto a tube.");
+})();
+</script>
+
+
+
+
 </body>
 </html>
