@@ -439,6 +439,14 @@
     .notes-head { display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; color:#92400e; }
     #notes-text { flex:1; width:100%; border:0; outline:none; resize:none; background:transparent;
                   font-family: 'Inter', inherit; font-size:13.5px; line-height:27px; color:#422006; }
+    .test-splash { position:absolute; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
+      background: #1f2937;
+      opacity:0; pointer-events:none; transition: opacity .6s ease; }
+    .test-splash.show { opacity:1; pointer-events:auto; }
+    .splash-ring { width:64px; height:64px; border-radius:50%; border:3px solid rgba(255,255,255,.16); border-top-color:#ffffff; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .splash-text { color:#f8fafc; font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; animation: pulse 1.2s ease-in-out infinite alternate; }
+    @keyframes pulse { from { opacity:.55; } to { opacity:1; } }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -528,6 +536,11 @@
         <div class="notes-head">Lab notes<button id="notes-close" aria-label="Close notes">&times;</button></div>
         <textarea id="notes-text" placeholder="Write your observations..."></textarea>
       </aside>
+
+      <div id="test-splash" class="test-splash" aria-hidden="true">
+        <div class="splash-ring"></div>
+        <div class="splash-text">Preparing Test Environment...</div>
+      </div>
 
       <aside id="answer-drawer" class="answer-drawer" aria-hidden="true">
         <div class="drawer-head"><span>Which functional group?</span><button id="drawer-close" aria-label="Close answer card">&times;</button></div>
@@ -1487,24 +1500,29 @@
       log("Back to free play.");
       return;
     }
-    const keys = Object.keys(SAMPLES);
-    state.mode = "test";
-    state.unknown = keys[Math.floor(Math.random() * keys.length)];
-    state.tested = new Set();
-    const slot = newTube(true);
-    slot.sample = state.unknown;
-    slot.isSample = true;
-    slot.contents.add(state.unknown);
-    slot.portions = 8;
-    slot.level = 18;
-    slot.color = "#e2e8f0";
-    tubes = [slot, newTube(false)];
-    activeTube = 1;
-    $("lab-mode").textContent = "Test mode - identify the unknown sample";
-    $("test-btn").textContent = "Stop test";
-    $("answer-btn").disabled = false;
-    log("Tube 1 holds the stock unknown (8 portions). Take a portion in a clean tube for each test.");
-    renderShelf(); renderWorkspace();
+    const splash = $("test-splash");
+    splash.classList.add("show");
+    setTimeout(() => {
+      const keys = Object.keys(SAMPLES);
+      state.mode = "test";
+      state.unknown = keys[Math.floor(Math.random() * keys.length)];
+      state.tested = new Set();
+      const slot = newTube(true);
+      slot.sample = state.unknown;
+      slot.isSample = true;
+      slot.contents.add(state.unknown);
+      slot.portions = 8;
+      slot.level = 18;
+      slot.color = "#e2e8f0";
+      tubes = [slot, newTube(false)];
+      activeTube = 1;
+      $("lab-mode").textContent = "Test mode - identify the unknown sample";
+      $("test-btn").textContent = "Stop test";
+      $("answer-btn").disabled = false;
+      log("Tube 1 holds the stock unknown (8 portions). Take a portion in a clean tube for each test.");
+      renderShelf(); renderWorkspace();
+      splash.classList.remove("show");
+    }, 1300);
   }
 
   function openAnswer() {
