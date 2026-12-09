@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Class 12 CBSE Organic Functional Group Flowchart</title>
+  <!-- Self-contained page: no external resources. CSP limits damage if a
+       future change ever renders untrusted text as HTML. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>Class 12 CBSE Chemistry — Flowcharts &amp; Virtual Lab</title>
   <style>
     * {
       box-sizing: border-box;
@@ -1180,7 +1183,12 @@
     const box = $("bench-log");
     const line = document.createElement("div");
     line.className = "log-line";
-    line.innerHTML = msg;
+    // Callers pass a small amount of intentional <b> markup plus internal
+    // constant names. Escape everything, then restore only <b>/</b>, so no
+    // other markup can ever reach innerHTML through this path.
+    const safe = String(msg).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/&lt;(\/?b)&gt;/g, "<$1>");
+    line.innerHTML = safe;
     box.prepend(line);
     while (box.children.length > 60) box.lastChild.remove();
   }
